@@ -1,0 +1,73 @@
+.vec-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  background: var(--color-white);
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.vec-header-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: var(--header-height);
+  padding: 5px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vec-header-logos-link {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.vec-header-logos-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 72px;
+  object-fit: contain;
+}
+
+/* Login Button */
+.vec-login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--color-navy);
+  color: var(--color-white);
+  border: none;
+  border-radius: 6px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.vec-login-btn:hover {
+  background-color: var(--color-navy-hover);
+  transform: translateY(-1px);
+}
+
+.vec-login-icon {
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 768px) {
+  .vec-header-inner {
+    padding: 8px 14px;
+    gap: 12px;
+  }
+
+  .vec-header-logos-img {
+    max-height: 56px;
+  }
+}

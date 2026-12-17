@@ -1,0 +1,276 @@
+.vec-staff-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.vec-staff-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.vec-staff-scrim {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0.38) 100%
+  );
+}
+
+.vec-staff-close {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(15, 23, 42, 0.42);
+  color: var(--color-white);
+  font-size: 24px;
+  line-height: 1;
+  backdrop-filter: blur(4px);
+  transition: background-color 0.2s ease;
+}
+
+.vec-staff-close:hover {
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.vec-staff-panel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.vec-staff-card {
+  background: var(--color-white);
+  border-radius: 22px;
+  padding: 26px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.vec-staff-title {
+  margin: 0;
+  font-family: var(--font-tagline);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #1a1a1a;
+}
+
+.vec-staff-subtitle {
+  margin: 8px 0 22px;
+  font-size: 15px;
+  color: #6b7280;
+}
+
+.vec-staff-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vec-staff-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: -4px;
+}
+
+.vec-staff-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vec-staff-role {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid #e2e5ea;
+  border-radius: 12px;
+  background: var(--color-white);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.vec-staff-role input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vec-staff-role.is-selected {
+  border-color: #7a1236;
+  background: #fbeef3;
+}
+
+.vec-staff-radio {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #9aa3af;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease;
+}
+
+.vec-staff-role.is-selected .vec-staff-radio {
+  border-color: #7a1236;
+}
+
+.vec-staff-role.is-selected .vec-staff-radio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #7a1236;
+}
+
+.vec-staff-role-text {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.vec-staff-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.vec-staff-field > input,
+.vec-staff-password input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  padding: 13px 14px;
+  border: 1.5px solid #dfe3e8;
+  border-radius: 11px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vec-staff-field > input:focus,
+.vec-staff-password input:focus {
+  border-color: #7a1236;
+  box-shadow: 0 0 0 3px rgba(122, 18, 54, 0.12);
+}
+
+.vec-staff-password {
+  position: relative;
+  display: block;
+}
+
+.vec-staff-password input {
+  padding-right: 46px;
+}
+
+.vec-staff-eye {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  border: none;
+  background: transparent;
+  padding: 6px;
+  color: #6b7280;
+}
+
+.vec-staff-eye:hover {
+  color: #374151;
+}
+
+.vec-staff-eye svg {
+  width: 22px;
+  height: 22px;
+}
+
+.vec-staff-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.vec-staff-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+  border: none;
+  border-radius: 12px;
+  background: #7a1236;
+  color: var(--color-white);
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.vec-staff-submit:hover {
+  background: #5f0c27;
+}
+
+.vec-staff-submit svg {
+  width: 20px;
+  height: 20px;
+}
+
+.vec-staff-help {
+  margin: 0;
+  text-align: center;
+  color: var(--color-white);
+  font-size: 15px;
+  font-weight: 500;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+
+.vec-staff-phone {
+  display: block;
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+@media (max-width: 480px) {
+  .vec-staff-card {
+    border-radius: 22px;
+    padding: 24px 18px;
+  }
+
+  .vec-staff-title {
+    font-size: 36px;
+  }
+}
