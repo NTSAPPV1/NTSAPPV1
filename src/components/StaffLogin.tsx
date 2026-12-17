@@ -4,6 +4,7 @@ import './StaffLogin.css';
 interface StaffLoginProps {
   open: boolean;
   onClose: () => void;
+  onLoginSuccess: (role: StaffRole) => void;
 }
 
 const STAFF_ROLES = [
@@ -11,14 +12,27 @@ const STAFF_ROLES = [
   'Domain Head',
   'NTS · Non-Teaching Staff',
 ] as const;
-type StaffRole = (typeof STAFF_ROLES)[number];
+export type StaffRole = (typeof STAFF_ROLES)[number];
 
-export const StaffLogin: React.FC<StaffLoginProps> = ({ open, onClose }) => {
+export const StaffLogin: React.FC<StaffLoginProps> = ({
+  open,
+  onClose,
+  onLoginSuccess,
+}) => {
   const [role, setRole] = useState<StaffRole>('Domain Head');
+  const [staffId, setStaffId] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setStaffId('');
+      setPassword('');
+      setError('');
+      setShowPassword(false);
+      return;
+    }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
@@ -27,6 +41,27 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({ open, onClose }) => {
   }, [open, onClose]);
 
   if (!open) return null;
+
+  const handleRoleChange = (selectedRole: StaffRole) => {
+    setRole(selectedRole);
+    setError('');
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (role === 'Domain Head') {
+      if (staffId.trim() === '123' && password === 'nts') {
+        setError('');
+        setStaffId('');
+        setPassword('');
+        onLoginSuccess(role);
+        return;
+      }
+      setError('Invalid Staff ID or Password for Domain Head.');
+      return;
+    }
+    setError('Invalid Staff ID or Password for the selected role.');
+  };
 
   return (
     <div
@@ -63,7 +98,7 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({ open, onClose }) => {
             Choose your role and use your staff credentials.
           </p>
 
-          <form className="vec-staff-form" onSubmit={(e) => e.preventDefault()}>
+          <form className="vec-staff-form" onSubmit={handleSubmit}>
             <span className="vec-staff-label">Your role</span>
             <div className="vec-staff-roles" role="radiogroup" aria-label="Your role">
               {STAFF_ROLES.map((item) => (
@@ -76,7 +111,7 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({ open, onClose }) => {
                     name="staff-role"
                     value={item}
                     checked={role === item}
-                    onChange={() => setRole(item)}
+                    onChange={() => handleRoleChange(item)}
                   />
                   <span className="vec-staff-radio" aria-hidden="true" />
                   <span className="vec-staff-role-text">{item}</span>
@@ -86,7 +121,16 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({ open, onClose }) => {
 
             <label className="vec-staff-field">
               <span>Staff ID</span>
-              <input type="text" required placeholder="Enter your staff ID" />
+              <input
+                type="text"
+                required
+                placeholder="Enter your staff ID"
+                value={staffId}
+                onChange={(e) => {
+                  setStaffId(e.target.value);
+                  if (error) setError('');
+                }}
+              />
             </label>
 
             <label className="vec-staff-field">
@@ -97,6 +141,11 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({ open, onClose }) => {
                   required
                   placeholder="Enter your password"
                   autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError('');
+                  }}
                 />
                 <button
                   type="button"
@@ -119,6 +168,12 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({ open, onClose }) => {
                 </button>
               </span>
             </label>
+
+            {error && (
+              <p className="vec-staff-error" role="alert">
+                {error}
+              </p>
+            )}
 
             <button type="submit" className="vec-staff-submit">
               <span>Login</span>
