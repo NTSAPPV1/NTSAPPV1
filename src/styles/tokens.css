@@ -1,0 +1,19 @@
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Cinzel', 'Playfair Display', Georgia, serif;
+  --font-tagline: 'Playfair Display', Georgia, serif;
+
+  --color-white: #ffffff;
+  --color-text-dark: #1f2937;
+  --color-text-muted: #4b5563;
+  --color-navy: #0e2f56;
+  --color-navy-hover: #154073;
+  --color-crimson: #b51d2e;
+  --color-crimson-hover: #961624;
+  --color-gold: #ffd014;
+  --color-border: #d1d5db;
+
+  --header-height: 82px;
+  --shadow-pill: 0 4px 14px rgba(0, 0, 0, 0.25);
+  --shadow-tab: -3px 4px 12px rgba(0, 0, 0, 0.28);
+}
