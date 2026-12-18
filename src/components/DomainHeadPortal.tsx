@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './DomainHeadPortal.css';
+import { LabInstructorsView } from './LabInstructorsView';
 
 interface DomainHeadPortalProps {
   onLogout: () => void;
@@ -229,6 +230,15 @@ export const DomainHeadPortal: React.FC<DomainHeadPortalProps> = ({
   const toggleDropdown = (id: string) => {
     setOpenDropdownId((current) => (current === id ? null : id));
   };
+
+  if (selectedItem?.title === 'Lab Instructor') {
+    return (
+      <LabInstructorsView
+        onBack={() => setSelectedItem(null)}
+        onLogout={onLogout}
+      />
+    );
+  }
 
   return (
     <div className="dh-page">
