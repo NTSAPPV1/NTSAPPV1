@@ -65,7 +65,7 @@ const DOMAIN_ITEMS: DomainItem[] = [
   {
     id: 'security',
     label: 'Security',
-    subItems: ['Watchman', 'Warden', 'Safari'],
+    subItems: ['Watchman', 'Safari'],
     renderIcon: () => (
       <svg viewBox="0 0 96 96" aria-hidden="true">
         <rect x="4" y="4" width="88" height="88" rx="16" fill="#312e81" />
@@ -188,6 +188,25 @@ const DOMAIN_ITEMS: DomainItem[] = [
           d="M66 36l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5zM70 58l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5 1.5-3.5z"
           fill="#80deea"
         />
+      </svg>
+    ),
+  },
+  {
+    id: 'hostel',
+    label: 'Hostel',
+    subItems: ['Warden', 'Boys Hostel', 'Girls Hostel'],
+    renderIcon: () => (
+      <svg viewBox="0 0 96 96" aria-hidden="true">
+        <rect x="4" y="4" width="88" height="88" rx="16" fill="#7e57c2" />
+        <rect x="22" y="23" width="52" height="49" rx="4" fill="#ffffff" />
+        <rect x="29" y="30" width="10" height="8" rx="1.5" fill="#7e57c2" />
+        <rect x="43" y="30" width="10" height="8" rx="1.5" fill="#7e57c2" />
+        <rect x="57" y="30" width="10" height="8" rx="1.5" fill="#7e57c2" />
+        <rect x="29" y="43" width="10" height="8" rx="1.5" fill="#7e57c2" />
+        <rect x="43" y="43" width="10" height="8" rx="1.5" fill="#7e57c2" />
+        <rect x="57" y="43" width="10" height="8" rx="1.5" fill="#7e57c2" />
+        <rect x="41" y="57" width="14" height="15" rx="2" fill="#ffd54f" />
+        <rect x="18" y="70" width="60" height="4" rx="2" fill="#4527a0" />
       </svg>
     ),
   },
