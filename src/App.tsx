@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LanguageProvider } from './context/LanguageContext';
 import { Header } from './components/Header';
 import { VideoHero } from './components/VideoHero';
 import { StaffLogin, type StaffRole } from './components/StaffLogin';
@@ -13,22 +14,24 @@ export function App() {
     setActiveRole(role);
   };
 
-  if (activeRole === 'Domain Head') {
-    return <DomainHeadPortal onLogout={() => setActiveRole(null)} />;
-  }
-
   return (
-    <div className="vec-app">
-      <Header onOpenLogin={() => setLoginOpen(true)} />
-      <main>
-        <VideoHero />
-      </main>
-      <StaffLogin
-        open={loginOpen}
-        onClose={() => setLoginOpen(false)}
-        onLoginSuccess={handleLoginSuccess}
-      />
-    </div>
+    <LanguageProvider>
+      {activeRole === 'Domain Head' ? (
+        <DomainHeadPortal onLogout={() => setActiveRole(null)} />
+      ) : (
+        <div className="vec-app">
+          <Header onOpenLogin={() => setLoginOpen(true)} />
+          <main>
+            <VideoHero />
+          </main>
+          <StaffLogin
+            open={loginOpen}
+            onClose={() => setLoginOpen(false)}
+            onLoginSuccess={handleLoginSuccess}
+          />
+        </div>
+      )}
+    </LanguageProvider>
   );
 }
 

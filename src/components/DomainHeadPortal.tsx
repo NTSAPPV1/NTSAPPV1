@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
+import { LanguageSelector } from './LanguageSelector';
 import './DomainHeadPortal.css';
 import { LabInstructorsView } from './LabInstructorsView';
 
@@ -194,7 +196,7 @@ const DOMAIN_ITEMS: DomainItem[] = [
   {
     id: 'hostel',
     label: 'Hostel',
-    subItems: ['Warden', 'Boys Hostel', 'Girls Hostel'],
+    subItems: ['Mess Manager', 'Warden', 'Boys Hostel', 'Girls Hostel'],
     renderIcon: () => (
       <svg viewBox="0 0 96 96" aria-hidden="true">
         <rect x="4" y="4" width="88" height="88" rx="16" fill="#7e57c2" />
@@ -246,8 +248,75 @@ export const DomainHeadPortal: React.FC<DomainHeadPortalProps> = ({
     };
   }, [openDropdownId]);
 
+  const { t } = useLanguage();
+
   const toggleDropdown = (id: string) => {
     setOpenDropdownId((current) => (current === id ? null : id));
+  };
+
+  const renderSubItemIcon = (sub: string) => {
+    const key = sub.toLowerCase();
+    if (key.includes('electric')) {
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
+          <path d="M13 2L4.5 13.5h6.5L10 22l9.5-11.5H13V2z" />
+        </svg>
+      );
+    }
+    if (key.includes('plumber')) {
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+        </svg>
+      );
+    }
+    if (key.includes('garden')) {
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+        </svg>
+      );
+    }
+    if (key.includes('watchman')) {
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+      );
+    }
+    if (key.includes('warden')) {
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      );
+    }
+    if (key.includes('safari')) {
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+        </svg>
+      );
+    }
+    if (key.includes('mess')) {
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
+          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+          <path d="M7 2v20" />
+          <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+        </svg>
+      );
+    }
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
+        <path d="M3 21h18" />
+        <path d="M5 21V7l8-4v18" />
+        <path d="M19 21V11l-6-4" />
+      </svg>
+    );
   };
 
   if (selectedItem?.title === 'Lab Instructor') {
@@ -268,12 +337,15 @@ export const DomainHeadPortal: React.FC<DomainHeadPortalProps> = ({
             alt="Velammal Engineering College"
             className="dh-logo"
           />
-          <h1 className="dh-portal-title">DOMAIN HEAD</h1>
+          <h1 className="dh-portal-title">{t('DOMAIN HEAD')}</h1>
         </div>
 
-        <button type="button" className="dh-logout-btn" onClick={onLogout}>
-          Logout
-        </button>
+        <div className="dh-header-actions">
+          <LanguageSelector />
+          <button type="button" className="dh-logout-btn" onClick={onLogout}>
+            {t('Logout')}
+          </button>
+        </div>
       </header>
 
       <main className="dh-main">
@@ -284,13 +356,13 @@ export const DomainHeadPortal: React.FC<DomainHeadPortalProps> = ({
               className="dh-back-btn"
               onClick={() => setSelectedItem(null)}
             >
-              &larr; Back
+              &larr; {t('Back')}
             </button>
             <div className="dh-detail-card">
               <div className="dh-icon-wrap">{selectedItem.renderIcon()}</div>
               <h2 className="dh-detail-title">{selectedItem.title}</h2>
               <p className="dh-detail-empty">
-                No details added yet. Share the details to display here.
+                {t('No details added yet. Share the details to display here.')}
               </p>
             </div>
           </section>
@@ -325,7 +397,7 @@ export const DomainHeadPortal: React.FC<DomainHeadPortalProps> = ({
                         aria-expanded={isOpen}
                         aria-haspopup="listbox"
                       >
-                        <span>{item.label}</span>
+                        <span>{t(item.label)}</span>
                         <svg
                           className={`dh-select-arrow ${
                             isOpen ? 'is-open' : ''
@@ -363,7 +435,8 @@ export const DomainHeadPortal: React.FC<DomainHeadPortalProps> = ({
                                 });
                               }}
                             >
-                              {sub}
+                              {renderSubItemIcon(sub)}
+                              <span>{t(sub)}</span>
                             </button>
                           ))}
                         </div>
@@ -387,7 +460,7 @@ export const DomainHeadPortal: React.FC<DomainHeadPortalProps> = ({
                   }
                 >
                   <span className="dh-icon-wrap">{item.renderIcon()}</span>
-                  <span className="dh-label">{item.label}</span>
+                  <span className="dh-label">{t(item.label)}</span>
                 </button>
               );
             })}

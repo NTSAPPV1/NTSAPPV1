@@ -1,4 +1,6 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
+import { LanguageSelector } from './LanguageSelector';
 import './LabInstructorsView.css';
 
 interface LabInstructorsViewProps {
@@ -268,6 +270,8 @@ export const LabInstructorsView: React.FC<LabInstructorsViewProps> = ({
   onBack,
   onLogout,
 }) => {
+  const { t } = useLanguage();
+
   return (
     <div className="li-page">
       <header className="li-header">
@@ -277,18 +281,21 @@ export const LabInstructorsView: React.FC<LabInstructorsViewProps> = ({
             alt="Velammal Engineering College"
             className="li-logo"
           />
-          <h1 className="li-portal-title">LAB INSTRUCTORS HEAD (HODs)</h1>
+          <h1 className="li-portal-title">{t('LAB INSTRUCTORS HEAD (HODs)')}</h1>
         </div>
 
-        <button type="button" className="li-logout-btn" onClick={onLogout}>
-          Logout
-        </button>
+        <div className="li-header-actions">
+          <LanguageSelector />
+          <button type="button" className="li-logout-btn" onClick={onLogout}>
+            {t('Logout')}
+          </button>
+        </div>
       </header>
 
       <main className="li-main">
         <div className="li-container">
           <button type="button" className="li-back-btn" onClick={onBack}>
-            &larr; Back
+            &larr; {t('Back')}
           </button>
 
           <div className="li-grid" role="list">
@@ -319,7 +326,7 @@ export const LabInstructorsView: React.FC<LabInstructorsViewProps> = ({
                 <span className="li-card-text">
                   <span className="li-card-code">{dept.code}</span>
                   <span className="li-card-name" style={{ color: dept.accent }}>
-                    {dept.name}
+                    {t(dept.name)}
                   </span>
                 </span>
 

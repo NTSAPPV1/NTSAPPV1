@@ -307,3 +307,16 @@
     height: 92px;
   }
 }
+
+.dh-dropdown-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dh-sub-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #6b7280;
+}
