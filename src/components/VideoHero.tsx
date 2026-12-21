@@ -6,7 +6,7 @@ export const VideoHero: React.FC = () => {
     <section id="top" className="vec-hero" aria-label="Campus Video Showcase">
       <video
         className="vec-hero-video"
-        src="/videos/campus-hero.mp4"
+        src="https://ibfoippsnxwhrtmlopvi.supabase.co/storage/v1/object/public/Title_Video/Landing_page_draft(1).mp4"
         autoPlay
         loop
         muted

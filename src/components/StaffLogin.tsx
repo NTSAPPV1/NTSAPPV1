@@ -326,7 +326,7 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
     >
       <video
         className="vec-staff-bg"
-        src="/videos/campus-hero.mp4"
+        src="https://ibfoippsnxwhrtmlopvi.supabase.co/storage/v1/object/public/Title_Video/Landing_page_draft(1).mp4"
         autoPlay
         loop
         muted
