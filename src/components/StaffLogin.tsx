@@ -19,6 +19,40 @@ const STAFF_ROLES = [
 ] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
+/** Renders the icon corresponding to each staff role button. */
+const RoleIcon: React.FC<{ role: StaffRole }> = ({ role }) => {
+  if (role === 'Principal') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="9" r="5.5" />
+        <path d="M12 6.2l.85 1.72 1.9.28-1.37 1.34.32 1.89L12 10.54l-1.7.89.32-1.89-1.37-1.34 1.9-.28L12 6.2z" fill="currentColor" stroke="none" />
+        <path d="M8.5 13.5L7 21l5-2.4L17 21l-1.5-7.5" />
+      </svg>
+    );
+  }
+  if (role === 'Domain Head') {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <rect x="9.5" y="3" width="5" height="4.5" rx="1" />
+        <rect x="2.5" y="16" width="5" height="4.5" rx="1" />
+        <rect x="9.5" y="16" width="5" height="4.5" rx="1" />
+        <rect x="16.5" y="16" width="5" height="4.5" rx="1" />
+        <path d="M12 7.5v4M5 11.5h14M5 11.5v4.5M12 11.5v4.5M19 11.5v4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" fill="none" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="8" r="3" />
+      <path d="M6.8 18.5c0-2.6 2.3-4.5 5.2-4.5s5.2 1.9 5.2 4.5v.5H6.8v-.5z" />
+      <circle cx="5.8" cy="10" r="2.2" />
+      <path d="M2 18.5c0-1.9 1.6-3.3 3.8-3.3.6 0 1.2.1 1.7.3-.8.9-1.3 2-1.3 3.3v.2H2v-.5z" />
+      <circle cx="18.2" cy="10" r="2.2" />
+      <path d="M22 18.5c0-1.9-1.6-3.3-3.8-3.3-.6 0-1.2.1-1.7.3.8.9 1.3 2 1.3 3.3v.2H22v-.5z" />
+    </svg>
+  );
+};
+
 type AuthStep = 'role' | 'login' | 'email-verification' | 'change-password';
 
 interface PasswordFieldProps {
@@ -81,6 +115,63 @@ const STEP_HEADING_IDS: Record<AuthStep, string> = {
   'email-verification': 'vec-staff-verify-title',
   'change-password': 'vec-staff-change-title',
 };
+
+/** Decorative pink corner waves shared across all auth cards. */
+const CardCornerWaves: React.FC = () => (
+  <>
+    <svg
+      className="vec-staff-role-wave vec-staff-role-wave--tl"
+      viewBox="0 0 220 150"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M0 0H185C130 22 72 52 28 118C14 139 4 146 0 150V0Z"
+        fill="url(#card-wave-tl-1)"
+      />
+      <path
+        d="M0 0H125C86 24 44 62 0 112V0Z"
+        fill="url(#card-wave-tl-2)"
+      />
+      <defs>
+        <linearGradient id="card-wave-tl-1" x1="0" y1="0" x2="180" y2="140" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#f472b6" stopOpacity="0.48" />
+          <stop offset="1" stopColor="#fbcfe8" stopOpacity="0.18" />
+        </linearGradient>
+        <linearGradient id="card-wave-tl-2" x1="0" y1="0" x2="120" y2="100" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#ec4899" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#f9a8d4" stopOpacity="0.15" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <svg
+      className="vec-staff-role-wave vec-staff-role-wave--br"
+      viewBox="0 0 220 150"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M220 150H35C90 128 148 98 192 32C206 11 216 4 220 0V150Z"
+        fill="url(#card-wave-br-1)"
+      />
+      <path
+        d="M220 150H95C134 126 176 88 220 38V150Z"
+        fill="url(#card-wave-br-2)"
+      />
+      <defs>
+        <linearGradient id="card-wave-br-1" x1="220" y1="150" x2="40" y2="10" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#f472b6" stopOpacity="0.48" />
+          <stop offset="1" stopColor="#fbcfe8" stopOpacity="0.18" />
+        </linearGradient>
+        <linearGradient id="card-wave-br-2" x1="220" y1="150" x2="100" y2="50" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#ec4899" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#f9a8d4" stopOpacity="0.15" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </>
+);
 
 export const StaffLogin: React.FC<StaffLoginProps> = ({
   open,
@@ -277,9 +368,35 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
       <div className="vec-staff-panel">
         {step === 'role' && (
           <div className="vec-staff-card vec-staff-role-card">
-            <h2 id="vec-staff-role-title" className="vec-staff-role-title">
-              Role
-            </h2>
+            <CardCornerWaves />
+
+            <div className="vec-staff-role-header">
+              <div className="vec-staff-role-badge" aria-hidden="true">
+                <div className="vec-staff-role-badge-inner">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="10.2" cy="8.5" r="3" />
+                    <path d="M4.5 18.2c0-2.6 2.5-4.4 5.7-4.4s5.7 1.8 5.7 4.4v.8H4.5v-.8z" />
+                    <circle cx="16.5" cy="9.5" r="2.2" />
+                    <path d="M16.2 13.7c2.2.2 3.8 1.6 3.8 3.7v.8h-2.9c-.2-1.8-1-3.3-2.3-4.3.5-.1.9-.2 1.4-.2z" />
+                  </svg>
+                </div>
+              </div>
+
+              <h2 id="vec-staff-role-title" className="vec-staff-role-title">
+                Role
+              </h2>
+              <p className="vec-staff-role-subtitle">
+                Please select your role to continue
+              </p>
+
+              <div className="vec-staff-role-divider" aria-hidden="true">
+                <span className="vec-staff-role-divider-line vec-staff-role-divider-line--left" />
+                <span className="vec-staff-role-divider-dot-sm" />
+                <span className="vec-staff-role-divider-dot-lg" />
+                <span className="vec-staff-role-divider-dot-sm" />
+                <span className="vec-staff-role-divider-line vec-staff-role-divider-line--right" />
+              </div>
+            </div>
 
             <div className="vec-staff-role-buttons" role="group" aria-label="Select Role">
               {STAFF_ROLES.map((item) => (
@@ -289,7 +406,22 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
                   className="vec-staff-role-btn"
                   onClick={() => handleSelectRole(item)}
                 >
-                  {item}
+                  <span className="vec-staff-role-icon-box" aria-hidden="true">
+                    <RoleIcon role={item} />
+                  </span>
+                  <span className="vec-staff-role-label">{item}</span>
+                  <svg
+                    className="vec-staff-role-chevron"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
               ))}
             </div>
@@ -298,6 +430,7 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
 
         {step === 'login' && selectedRole && (
           <div className="vec-staff-card vec-staff-login-card">
+            <CardCornerWaves />
             <h2 id="vec-staff-login-title" className="vec-staff-title">
               Login
             </h2>
@@ -384,6 +517,7 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
 
         {step === 'email-verification' && (
           <div className="vec-staff-card vec-staff-login-card">
+            <CardCornerWaves />
             <h2 id="vec-staff-verify-title" className="vec-staff-title">
               Email verification
             </h2>
@@ -450,6 +584,7 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
 
         {step === 'change-password' && (
           <div className="vec-staff-card vec-staff-login-card">
+            <CardCornerWaves />
             <h2 id="vec-staff-change-title" className="vec-staff-title">
               Change Password
             </h2>
