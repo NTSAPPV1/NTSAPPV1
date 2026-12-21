@@ -5,7 +5,12 @@ interface StaffLoginProps {
   open: boolean;
   onClose: () => void;
   onLoginSuccess: (role: StaffRole) => void;
+  rolePasswords: Partial<Record<StaffRole, string>>;
+  onPasswordUpdate: (role: StaffRole, newPassword: string) => void;
 }
+
+const DUMMY_VERIFICATION_EMAIL = 'nts123@gmail.com';
+const DUMMY_VERIFICATION_OTP = '123456';
 
 const STAFF_ROLES = [
   'Principal',
@@ -81,10 +86,11 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
   open,
   onClose,
   onLoginSuccess,
+  rolePasswords,
+  onPasswordUpdate,
 }) => {
   const [step, setStep] = useState<AuthStep>('role');
   const [selectedRole, setSelectedRole] = useState<StaffRole | null>(null);
-  const [domainHeadPassword, setDomainHeadPassword] = useState('nts');
 
   const [staffId, setStaffId] = useState('');
   const [password, setPassword] = useState('');
@@ -158,13 +164,14 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
     event.preventDefault();
     if (!selectedRole) return;
 
-    if (selectedRole === 'Domain Head') {
-      if (staffId.trim() === '123' && password === domainHeadPassword) {
-        clearInputs();
-        onLoginSuccess(selectedRole);
-        return;
-      }
-      setError('Invalid Staff ID or Password for Domain Head.');
+    const expectedPassword = rolePasswords[selectedRole];
+    if (
+      expectedPassword !== undefined &&
+      staffId.trim() === '123' &&
+      password === expectedPassword
+    ) {
+      clearInputs();
+      onLoginSuccess(selectedRole);
       return;
     }
 
@@ -173,13 +180,19 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
 
   const handleVerifySubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const trimmedEmail = email.trim();
-    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError('Please enter a valid email address.');
+    const trimmedEmail = email.trim().toLowerCase();
+    const trimmedOtp = otp.trim();
+
+    if (!trimmedEmail || !trimmedOtp) {
+      setError('Please enter your email and 6-digit OTP.');
       return;
     }
-    if (otp.length > 0 && otp.length !== 6) {
-      setError('Please enter the 6-digit OTP.');
+
+    if (
+      trimmedEmail !== DUMMY_VERIFICATION_EMAIL ||
+      trimmedOtp !== DUMMY_VERIFICATION_OTP
+    ) {
+      setError('Invalid email or OTP.');
       return;
     }
 
@@ -193,6 +206,8 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
     event: React.FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
+    if (!selectedRole) return;
+
     if (!newPassword.trim()) {
       setError('Please enter a new password.');
       return;
@@ -202,10 +217,7 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
       return;
     }
 
-    if (selectedRole === 'Domain Head') {
-      setDomainHeadPassword(newPassword);
-    }
-
+    onPasswordUpdate(selectedRole, newPassword);
     setError('');
     setPassword('');
     setNewPassword('');

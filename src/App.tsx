@@ -8,10 +8,22 @@ import { DomainHeadPortal } from './components/DomainHeadPortal';
 export function App() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [activeRole, setActiveRole] = useState<StaffRole | null>(null);
+  const [rolePasswords, setRolePasswords] = useState<
+    Partial<Record<StaffRole, string>>
+  >({
+    'Domain Head': 'nts',
+  });
 
   const handleLoginSuccess = (role: StaffRole) => {
     setLoginOpen(false);
     setActiveRole(role);
+  };
+
+  const handlePasswordUpdate = (role: StaffRole, newPassword: string) => {
+    setRolePasswords((prev) => ({
+      ...prev,
+      [role]: newPassword,
+    }));
   };
 
   return (
@@ -28,6 +40,8 @@ export function App() {
             open={loginOpen}
             onClose={() => setLoginOpen(false)}
             onLoginSuccess={handleLoginSuccess}
+            rolePasswords={rolePasswords}
+            onPasswordUpdate={handlePasswordUpdate}
           />
         </div>
       )}
