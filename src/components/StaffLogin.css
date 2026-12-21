@@ -28,10 +28,10 @@
   );
 }
 
+.vec-staff-back,
 .vec-staff-close {
   position: fixed;
   top: 16px;
-  right: 18px;
   z-index: 3;
   width: 40px;
   height: 40px;
@@ -39,12 +39,29 @@
   border: none;
   background: rgba(15, 23, 42, 0.42);
   color: var(--color-white);
-  font-size: 24px;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   backdrop-filter: blur(4px);
   transition: background-color 0.2s ease;
 }
 
+.vec-staff-back {
+  left: 18px;
+}
+
+.vec-staff-back svg {
+  width: 20px;
+  height: 20px;
+}
+
+.vec-staff-close {
+  right: 18px;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.vec-staff-back:hover,
 .vec-staff-close:hover {
   background: rgba(15, 23, 42, 0.72);
 }
@@ -53,111 +70,84 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 420px;
+  max-width: 410px;
   margin: auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
 }
 
 .vec-staff-card {
   background: var(--color-white);
-  border-radius: 22px;
-  padding: 26px 22px;
+  border-radius: 24px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 
-.vec-staff-title {
-  margin: 0;
+.vec-staff-role-card {
+  padding: 34px 26px 36px;
+}
+
+.vec-staff-role-title {
+  margin: 0 0 24px;
+  text-align: center;
   font-family: var(--font-tagline);
   font-size: 40px;
   font-weight: 700;
   line-height: 1.05;
-  color: #1a1a1a;
+  color: #111827;
 }
 
-.vec-staff-subtitle {
-  margin: 8px 0 22px;
-  font-size: 15px;
-  color: #6b7280;
-}
-
-.vec-staff-form {
+.vec-staff-role-buttons {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.vec-staff-label {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: #1f2937;
-  margin-bottom: -4px;
+.vec-staff-role-btn {
+  width: 100%;
+  padding: 15px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #7e0d33;
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  transition: background-color 0.18s ease, transform 0.15s ease;
 }
 
-.vec-staff-roles {
+.vec-staff-role-btn:hover {
+  background: #630826;
+  transform: translateY(-1px);
+}
+
+.vec-staff-role-btn:active {
+  transform: translateY(0);
+}
+
+.vec-staff-login-card {
+  padding: 28px 24px 24px;
+}
+
+.vec-staff-title {
+  margin: 0 0 20px;
+  font-family: var(--font-tagline);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.08;
+  color: #1a1a1a;
+}
+
+.vec-staff-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.vec-staff-role {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1.5px solid #e2e5ea;
-  border-radius: 12px;
-  background: var(--color-white);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.vec-staff-role input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.vec-staff-role.is-selected {
-  border-color: #7a1236;
-  background: #fbeef3;
-}
-
-.vec-staff-radio {
-  position: relative;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid #9aa3af;
-  flex-shrink: 0;
-  transition: border-color 0.15s ease;
-}
-
-.vec-staff-role.is-selected .vec-staff-radio {
-  border-color: #7a1236;
-}
-
-.vec-staff-role.is-selected .vec-staff-radio::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
-  background: #7a1236;
-}
-
-.vec-staff-role-text {
-  font-size: 15.5px;
-  font-weight: 600;
-  color: #1f2937;
+  gap: 15px;
 }
 
 .vec-staff-field {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
   color: #1f2937;
 }
@@ -168,17 +158,19 @@
   font-family: inherit;
   font-size: 15px;
   font-weight: 400;
-  padding: 13px 14px;
-  border: 1.5px solid #dfe3e8;
-  border-radius: 11px;
+  color: #111827;
+  background: #edf2fb;
+  padding: 12px 14px;
+  border: 1.5px solid #e1e7f2;
+  border-radius: 10px;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .vec-staff-field > input:focus,
 .vec-staff-password input:focus {
-  border-color: #7a1236;
-  box-shadow: 0 0 0 3px rgba(122, 18, 54, 0.12);
+  border-color: #7e0d33;
+  box-shadow: 0 0 0 2px rgba(126, 13, 51, 0.1);
 }
 
 .vec-staff-password {
@@ -222,6 +214,17 @@
   font-weight: 500;
 }
 
+.vec-staff-success {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
 .vec-staff-submit {
   display: inline-flex;
   align-items: center;
@@ -229,17 +232,17 @@
   gap: 10px;
   margin-top: 2px;
   border: none;
-  border-radius: 12px;
-  background: #7a1236;
+  border-radius: 10px;
+  background: #7e0d33;
   color: var(--color-white);
-  padding: 16px;
+  padding: 14px 16px;
   font-size: 16px;
   font-weight: 600;
   transition: background-color 0.2s ease;
 }
 
 .vec-staff-submit:hover {
-  background: #5f0c27;
+  background: #630826;
 }
 
 .vec-staff-submit svg {
@@ -247,30 +250,40 @@
   height: 20px;
 }
 
-.vec-staff-help {
-  margin: 0;
-  text-align: center;
-  color: var(--color-white);
-  font-size: 15px;
-  font-weight: 500;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+.vec-staff-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
 }
 
-.vec-staff-phone {
-  display: block;
-  margin-top: 4px;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--color-white);
+.vec-staff-forgot-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  color: #7e0d33;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.vec-staff-forgot-btn:hover {
+  text-decoration: underline;
 }
 
 @media (max-width: 480px) {
   .vec-staff-card {
     border-radius: 22px;
-    padding: 24px 18px;
   }
 
+  .vec-staff-role-card {
+    padding: 30px 20px 32px;
+  }
+
+  .vec-staff-login-card {
+    padding: 24px 18px 20px;
+  }
+
+  .vec-staff-role-title,
   .vec-staff-title {
-    font-size: 36px;
+    font-size: 32px;
   }
 }
