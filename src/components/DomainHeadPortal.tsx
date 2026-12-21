@@ -1,8 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
 import './DomainHeadPortal.css';
 import { LabInstructorsView } from './LabInstructorsView';
+import { SecurityView } from './SecurityView';
+import { CleanersView } from './CleanersView';
+import { HostelView } from './HostelView';
+import { MaintenanceView } from './MaintenanceView';
 
 interface DomainHeadPortalProps {
   onLogout: () => void;
@@ -11,9 +15,19 @@ interface DomainHeadPortalProps {
 interface DomainItem {
   id: string;
   label: string;
-  subItems?: readonly string[];
   renderIcon: () => React.ReactNode;
 }
+
+const DETAIL_VIEWS: Record<
+  string,
+  React.ComponentType<{ onBack: () => void; onLogout: () => void }>
+> = {
+  'Lab Instructor': LabInstructorsView,
+  Security: SecurityView,
+  Cleaners: CleanersView,
+  Hostel: HostelView,
+  Maintenance: MaintenanceView,
+};
 
 const DOMAIN_ITEMS: DomainItem[] = [
   {
@@ -45,7 +59,6 @@ const DOMAIN_ITEMS: DomainItem[] = [
   {
     id: 'maintenance',
     label: 'Maintenance',
-    subItems: ['Plumbers', 'Electrician', 'Gardeners'],
     renderIcon: () => (
       <svg viewBox="0 0 96 96" aria-hidden="true">
         <rect x="4" y="4" width="88" height="88" rx="16" fill="#1982b8" />
@@ -67,7 +80,6 @@ const DOMAIN_ITEMS: DomainItem[] = [
   {
     id: 'security',
     label: 'Security',
-    subItems: ['Watchman', 'Safari'],
     renderIcon: () => (
       <svg viewBox="0 0 96 96" aria-hidden="true">
         <rect x="4" y="4" width="88" height="88" rx="16" fill="#312e81" />
@@ -171,7 +183,6 @@ const DOMAIN_ITEMS: DomainItem[] = [
   {
     id: 'cleaners',
     label: 'Cleaners',
-    subItems: ['House Keeping', 'Gardeners'],
     renderIcon: () => (
       <svg viewBox="0 0 96 96" aria-hidden="true">
         <rect x="4" y="4" width="88" height="88" rx="16" fill="#2b5570" />
@@ -196,7 +207,6 @@ const DOMAIN_ITEMS: DomainItem[] = [
   {
     id: 'hostel',
     label: 'Hostel',
-    subItems: ['Mess Manager', 'Warden', 'Boys Hostel', 'Girls Hostel'],
     renderIcon: () => (
       <svg viewBox="0 0 96 96" aria-hidden="true">
         <rect x="4" y="4" width="88" height="88" rx="16" fill="#7e57c2" />
@@ -221,107 +231,14 @@ export const DomainHeadPortal: React.FC<DomainHeadPortalProps> = ({
     title: string;
     renderIcon: () => React.ReactNode;
   } | null>(null);
-  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
-  const openDropdownRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!openDropdownId) return;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        openDropdownRef.current &&
-        !openDropdownRef.current.contains(event.target as Node)
-      ) {
-        setOpenDropdownId(null);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenDropdownId(null);
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [openDropdownId]);
-
   const { t } = useLanguage();
 
-  const toggleDropdown = (id: string) => {
-    setOpenDropdownId((current) => (current === id ? null : id));
-  };
-
-  const renderSubItemIcon = (sub: string) => {
-    const key = sub.toLowerCase();
-    if (key.includes('electric')) {
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
-          <path d="M13 2L4.5 13.5h6.5L10 22l9.5-11.5H13V2z" />
-        </svg>
-      );
-    }
-    if (key.includes('plumber')) {
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
-          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-        </svg>
-      );
-    }
-    if (key.includes('garden')) {
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
-          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-        </svg>
-      );
-    }
-    if (key.includes('watchman')) {
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        </svg>
-      );
-    }
-    if (key.includes('warden')) {
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-          <circle cx="12" cy="7" r="4" />
-        </svg>
-      );
-    }
-    if (key.includes('safari')) {
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-        </svg>
-      );
-    }
-    if (key.includes('mess')) {
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
-          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
-          <path d="M7 2v20" />
-          <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
-        </svg>
-      );
-    }
+  const ActiveDetailView = selectedItem
+    ? DETAIL_VIEWS[selectedItem.title]
+    : undefined;
+  if (ActiveDetailView) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="dh-sub-icon" aria-hidden="true">
-        <path d="M3 21h18" />
-        <path d="M5 21V7l8-4v18" />
-        <path d="M19 21V11l-6-4" />
-      </svg>
-    );
-  };
-
-  if (selectedItem?.title === 'Lab Instructor') {
-    return (
-      <LabInstructorsView
+      <ActiveDetailView
         onBack={() => setSelectedItem(null)}
         onLogout={onLogout}
       />
@@ -368,102 +285,23 @@ export const DomainHeadPortal: React.FC<DomainHeadPortalProps> = ({
           </section>
         ) : (
           <div className="dh-grid" role="list">
-            {DOMAIN_ITEMS.map((item) => {
-              if (item.subItems) {
-                const isOpen = openDropdownId === item.id;
-                return (
-                  <div
-                    key={item.id}
-                    ref={isOpen ? openDropdownRef : null}
-                    role="listitem"
-                    className={`dh-tile dh-tile-dropdown ${
-                      isOpen ? 'is-open' : ''
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      className="dh-icon-trigger"
-                      onClick={() => toggleDropdown(item.id)}
-                      aria-label={`Toggle ${item.label} options`}
-                    >
-                      <span className="dh-icon-wrap">{item.renderIcon()}</span>
-                    </button>
-
-                    <div className="dh-dropdown-anchor">
-                      <button
-                        type="button"
-                        className="dh-select-box"
-                        onClick={() => toggleDropdown(item.id)}
-                        aria-expanded={isOpen}
-                        aria-haspopup="listbox"
-                      >
-                        <span>{t(item.label)}</span>
-                        <svg
-                          className={`dh-select-arrow ${
-                            isOpen ? 'is-open' : ''
-                          }`}
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                          aria-hidden="true"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </button>
-
-                      {isOpen && (
-                        <div
-                          className="dh-dropdown-menu"
-                          role="listbox"
-                          aria-label={`${item.label} categories`}
-                        >
-                          {item.subItems.map((sub) => (
-                            <button
-                              key={sub}
-                              type="button"
-                              role="option"
-                              aria-selected={false}
-                              className="dh-dropdown-option"
-                              onClick={() => {
-                                setOpenDropdownId(null);
-                                setSelectedItem({
-                                  title: `${item.label} - ${sub}`,
-                                  renderIcon: item.renderIcon,
-                                });
-                              }}
-                            >
-                              {renderSubItemIcon(sub)}
-                              <span>{t(sub)}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              }
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="listitem"
-                  className="dh-tile"
-                  onClick={() =>
-                    setSelectedItem({
-                      title: item.label,
-                      renderIcon: item.renderIcon,
-                    })
-                  }
-                >
-                  <span className="dh-icon-wrap">{item.renderIcon()}</span>
-                  <span className="dh-label">{t(item.label)}</span>
-                </button>
-              );
-            })}
+            {DOMAIN_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="listitem"
+                className="dh-tile"
+                onClick={() =>
+                  setSelectedItem({
+                    title: item.label,
+                    renderIcon: item.renderIcon,
+                  })
+                }
+              >
+                <span className="dh-icon-wrap">{item.renderIcon()}</span>
+                <span className="dh-label">{t(item.label)}</span>
+              </button>
+            ))}
           </div>
         )}
       </main>

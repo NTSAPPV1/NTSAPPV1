@@ -1,26 +1,12 @@
 import React from 'react';
-import { useLanguage } from '../context/LanguageContext';
-import { LanguageSelector } from './LanguageSelector';
-import './LabInstructorsView.css';
+import { CategoryCardsView, type CategoryCardItem } from './CategoryCardsView';
 
 interface LabInstructorsViewProps {
   onBack: () => void;
   onLogout: () => void;
 }
 
-interface DepartmentItem {
-  id: string;
-  code: string;
-  name: string;
-  accent: string;
-  gradientStart: string;
-  gradientEnd: string;
-  cardBg: string;
-  cardBorder: string;
-  renderIcon: () => React.ReactNode;
-}
-
-const DEPARTMENTS: DepartmentItem[] = [
+const DEPARTMENTS: CategoryCardItem[] = [
   {
     id: 'ai-ds',
     code: 'AI & DS',
@@ -270,81 +256,12 @@ export const LabInstructorsView: React.FC<LabInstructorsViewProps> = ({
   onBack,
   onLogout,
 }) => {
-  const { t } = useLanguage();
-
   return (
-    <div className="li-page">
-      <header className="li-header">
-        <div className="li-header-left">
-          <img
-            src="/images/vec-domain-logo.png"
-            alt="Velammal Engineering College"
-            className="li-logo"
-          />
-          <h1 className="li-portal-title">{t('LAB INSTRUCTORS HEAD (HODs)')}</h1>
-        </div>
-
-        <div className="li-header-actions">
-          <LanguageSelector />
-          <button type="button" className="li-logout-btn" onClick={onLogout}>
-            {t('Logout')}
-          </button>
-        </div>
-      </header>
-
-      <main className="li-main">
-        <div className="li-container">
-          <button type="button" className="li-back-btn" onClick={onBack}>
-            &larr; {t('Back')}
-          </button>
-
-          <div className="li-grid" role="list">
-            {DEPARTMENTS.map((dept) => (
-              <button
-                key={dept.id}
-                type="button"
-                role="listitem"
-                className="li-card"
-                style={
-                  {
-                    backgroundColor: dept.cardBg,
-                    borderColor: dept.cardBorder,
-                    '--dept-accent': dept.accent,
-                    '--dept-glow': `${dept.accent}40`,
-                  } as React.CSSProperties
-                }
-              >
-                <span
-                  className="li-icon-box"
-                  style={{
-                    background: `linear-gradient(135deg, ${dept.gradientStart}, ${dept.gradientEnd})`,
-                  }}
-                >
-                  {dept.renderIcon()}
-                </span>
-
-                <span className="li-card-text">
-                  <span className="li-card-code">{dept.code}</span>
-                  <span className="li-card-name" style={{ color: dept.accent }}>
-                    {t(dept.name)}
-                  </span>
-                </span>
-
-                <span
-                  className="li-arrow-circle"
-                  style={{
-                    color: dept.accent,
-                    borderColor: dept.cardBorder,
-                  }}
-                  aria-hidden="true"
-                >
-                  &rarr;
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </main>
-    </div>
+    <CategoryCardsView
+      title="LAB INSTRUCTORS HEAD (HODs)"
+      items={DEPARTMENTS}
+      onBack={onBack}
+      onLogout={onLogout}
+    />
   );
 };
