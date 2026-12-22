@@ -9,8 +9,6 @@ interface StaffLoginProps {
   onPasswordUpdate: (role: StaffRole, newPassword: string) => void;
 }
 
-const DUMMY_VERIFICATION_EMAIL = 'nts123@gmail.com';
-const DUMMY_VERIFICATION_OTP = '123456';
 
 const STAFF_ROLES = [
   'Principal',
@@ -255,6 +253,11 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
     event.preventDefault();
     if (!selectedRole) return;
 
+    if (!staffId.trim() || !password.trim()) {
+      setError('Staff ID and Password are mandatory.');
+      return;
+    }
+
     const expectedPassword = rolePasswords[selectedRole];
     if (
       expectedPassword !== undefined &&
@@ -269,20 +272,37 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
     setError(`Invalid Staff ID or Password for ${selectedRole}.`);
   };
 
-  const handleVerifySubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const sendOtp = async () => {
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setError('Please enter a valid email ID.');
+      return;
+    }
+
+    const res = await fetch('/api/send-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    }).catch(() => null);
+    setError(res?.ok ? 'OTP sent. Valid for 2 minutes.' : 'Could not send OTP.');
+  };
+
+  const handleVerifySubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedOtp = otp.trim();
 
     if (!trimmedEmail || !trimmedOtp) {
-      setError('Please enter your email and 6-digit OTP.');
+      setError('Email ID and OTP are mandatory.');
       return;
     }
 
-    if (
-      trimmedEmail !== DUMMY_VERIFICATION_EMAIL ||
-      trimmedOtp !== DUMMY_VERIFICATION_OTP
-    ) {
+    const res = await fetch('/api/verify-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: trimmedEmail, otp: trimmedOtp }),
+    }).catch(() => null);
+
+    if (!res?.ok) {
       setError('Invalid email or OTP.');
       return;
     }
@@ -438,6 +458,7 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
             <form
               className="vec-staff-form"
               onSubmit={handleLoginSubmit}
+              noValidate
               aria-label={`${selectedRole} login`}
             >
               <label className="vec-staff-field">
@@ -500,6 +521,11 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
                     type="button"
                     className="vec-staff-forgot-btn"
                     onClick={() => {
+                      if (!staffId.trim()) {
+                        setNotice('');
+                        setError('Staff ID is mandatory.');
+                        return;
+                      }
                       setError('');
                       setNotice('');
                       setEmail('');
@@ -532,6 +558,7 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
                 <span>Email</span>
                 <input
                   type="email"
+                  required
                   autoFocus
                   placeholder="Enter your email"
                   value={email}
@@ -542,11 +569,16 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
                 />
               </label>
 
+              <button type="button" className="vec-staff-submit" onClick={sendOtp}>
+                <span>Send OTP</span>
+              </button>
+
               <label className="vec-staff-field">
                 <span>OTP</span>
                 <input
                   type="text"
                   inputMode="numeric"
+                  required
                   maxLength={6}
                   placeholder="Enter 6-digit OTP"
                   value={otp}
