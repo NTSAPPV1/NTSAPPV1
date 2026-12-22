@@ -254,7 +254,7 @@ export const DomainHeadPortal: React.FC<DomainHeadPortalProps> = ({
             alt="Velammal Engineering College"
             className="dh-logo"
           />
-          <h1 className="dh-portal-title">{t('DOMAIN HEAD')}</h1>
+          <h1 className="dh-portal-title">{t('PRINCIPAL')}</h1>
         </div>
 
         <div className="dh-header-actions">

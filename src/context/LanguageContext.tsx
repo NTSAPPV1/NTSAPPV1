@@ -14,6 +14,7 @@ export const LANGUAGE_OPTIONS: { code: LangCode; label: string }[] = [
 const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
   en: {
     'DOMAIN HEAD': 'DOMAIN HEAD',
+    PRINCIPAL: 'PRINCIPAL',
     'LAB INSTRUCTORS HEAD (HODs)': 'LAB INSTRUCTORS HEAD (HODs)',
     Logout: 'Logout',
     Back: 'Back',
@@ -69,6 +70,7 @@ const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
   },
   ta: {
     'DOMAIN HEAD': 'துறைத் தலைவர்',
+    PRINCIPAL: 'முதல்வர்',
     'LAB INSTRUCTORS HEAD (HODs)': 'ஆய்வக பயிற்றுநர் தலைவர் (HODs)',
     Logout: 'வெளியேறு',
     Back: 'பின்னால்',
@@ -124,6 +126,7 @@ const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
   },
   hi: {
     'DOMAIN HEAD': 'डोमेन प्रमुख',
+    PRINCIPAL: 'प्राचार्य',
     'LAB INSTRUCTORS HEAD (HODs)': 'लैब प्रशिक्षक प्रमुख (HODs)',
     Logout: 'लॉग आउट',
     Back: 'वापस',
@@ -178,6 +181,7 @@ const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
   },
   te: {
     'DOMAIN HEAD': 'డొమైన్ హెడ్',
+    PRINCIPAL: 'ప్రిన్సిపాల్',
     'LAB INSTRUCTORS HEAD (HODs)': 'ల్యాబ్ ఇన్‌స్ట్రక్టర్స్ హెడ్ (HODs)',
     Logout: 'లాగౌట్',
     Back: 'వెనుకకు',
@@ -232,6 +236,7 @@ const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
   },
   ml: {
     'DOMAIN HEAD': 'ഡൊമെയ്ൻ ഹെഡ്',
+    PRINCIPAL: 'പ്രിൻസിപ്പൽ',
     'LAB INSTRUCTORS HEAD (HODs)': 'ലാബ് ഇൻസ്ട്രക്ടർ ഹെഡ് (HODs)',
     Logout: 'ലോഗൗട്ട്',
     Back: 'തിരികെ',
@@ -286,6 +291,7 @@ const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
   },
   kn: {
     'DOMAIN HEAD': 'ಡೊಮೇನ್ ಮುಖ್ಯಸ್ಥ',
+    PRINCIPAL: 'ಪ್ರಾಂಶುಪಾಲರು',
     'LAB INSTRUCTORS HEAD (HODs)': 'ಲ್ಯಾಬ್ ಬೋಧಕರ ಮುಖ್ಯಸ್ಥ (HODs)',
     Logout: 'ಲಾಗ್ ಔಟ್',
     Back: 'ಹಿಂದಕ್ಕೆ',

@@ -11,7 +11,7 @@ export function App() {
   const [rolePasswords, setRolePasswords] = useState<
     Partial<Record<StaffRole, string>>
   >({
-    'Domain Head': 'nts',
+    Principal: 'nts',
   });
 
   const handleLoginSuccess = (role: StaffRole) => {
@@ -28,7 +28,7 @@ export function App() {
 
   return (
     <LanguageProvider>
-      {activeRole === 'Domain Head' ? (
+      {activeRole === 'Principal' ? (
         <DomainHeadPortal onLogout={() => setActiveRole(null)} />
       ) : (
         <div className="vec-app">
