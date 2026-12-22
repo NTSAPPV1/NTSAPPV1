@@ -1,15 +1,9 @@
 import express from 'express';
-import nodemailer from 'nodemailer';
 import { randomInt } from 'node:crypto';
 
 const app = express();
 app.use(express.json());
 const otps = new Map();
-
-const mailer = nodemailer.createTransport({
-  service: 'gmail',
-  auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS },
-});
 
 app.post('/api/send-otp', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -17,12 +11,17 @@ app.post('/api/send-otp', async (req, res) => {
   const otp = String(randomInt(100000, 1000000));
   otps.set(email, { otp, expires: Date.now() + 2 * 60 * 1000, tries: 0 });
   try {
-    await mailer.sendMail({
-      from: process.env.MAIL_USER,
-      to: email,
-      subject: 'Your verification OTP',
-      text: `Your OTP is ${otp}. It is valid for 2 minutes.`,
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        sender: { email: process.env.MAIL_USER },
+        to: [{ email }],
+        subject: 'Your verification OTP',
+        textContent: `Your OTP is ${otp}. It is valid for 2 minutes.`,
+      }),
     });
+    if (!r.ok) throw new Error(await r.text());
     res.json({ ok: true });
   } catch (err) {
     console.error(err.message);
@@ -38,4 +37,5 @@ app.post('/api/verify-otp', (req, res) => {
   res.status(ok ? 200 : 400).json({ ok });
 });
 
-app.listen(3001, '127.0.0.1', () => console.log('Mail server: http://localhost:3001'));
+app.use(express.static('dist'));
+app.listen(process.env.PORT || 3001, () => console.log('Server running'));
