@@ -89,24 +89,6 @@
   padding: 24px 24px 28px;
 }
 
-.vec-staff-role-wave {
-  position: absolute;
-  width: 145px;
-  height: 100px;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.vec-staff-role-wave--tl {
-  top: 0;
-  left: 0;
-}
-
-.vec-staff-role-wave--br {
-  bottom: 0;
-  right: 0;
-}
-
 .vec-staff-role-header {
   position: relative;
   z-index: 1;
@@ -426,11 +408,6 @@
 
   .vec-staff-role-card {
     padding: 24px 18px 28px;
-  }
-
-  .vec-staff-role-wave {
-    width: 140px;
-    height: 96px;
   }
 
   .vec-staff-role-btn {

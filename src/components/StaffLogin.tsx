@@ -114,63 +114,6 @@ const STEP_HEADING_IDS: Record<AuthStep, string> = {
   'change-password': 'vec-staff-change-title',
 };
 
-/** Decorative pink corner waves shared across all auth cards. */
-const CardCornerWaves: React.FC = () => (
-  <>
-    <svg
-      className="vec-staff-role-wave vec-staff-role-wave--tl"
-      viewBox="0 0 220 150"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M0 0H185C130 22 72 52 28 118C14 139 4 146 0 150V0Z"
-        fill="url(#card-wave-tl-1)"
-      />
-      <path
-        d="M0 0H125C86 24 44 62 0 112V0Z"
-        fill="url(#card-wave-tl-2)"
-      />
-      <defs>
-        <linearGradient id="card-wave-tl-1" x1="0" y1="0" x2="180" y2="140" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#f472b6" stopOpacity="0.48" />
-          <stop offset="1" stopColor="#fbcfe8" stopOpacity="0.18" />
-        </linearGradient>
-        <linearGradient id="card-wave-tl-2" x1="0" y1="0" x2="120" y2="100" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#ec4899" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#f9a8d4" stopOpacity="0.15" />
-        </linearGradient>
-      </defs>
-    </svg>
-
-    <svg
-      className="vec-staff-role-wave vec-staff-role-wave--br"
-      viewBox="0 0 220 150"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M220 150H35C90 128 148 98 192 32C206 11 216 4 220 0V150Z"
-        fill="url(#card-wave-br-1)"
-      />
-      <path
-        d="M220 150H95C134 126 176 88 220 38V150Z"
-        fill="url(#card-wave-br-2)"
-      />
-      <defs>
-        <linearGradient id="card-wave-br-1" x1="220" y1="150" x2="40" y2="10" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#f472b6" stopOpacity="0.48" />
-          <stop offset="1" stopColor="#fbcfe8" stopOpacity="0.18" />
-        </linearGradient>
-        <linearGradient id="card-wave-br-2" x1="220" y1="150" x2="100" y2="50" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#ec4899" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#f9a8d4" stopOpacity="0.15" />
-        </linearGradient>
-      </defs>
-    </svg>
-  </>
-);
-
 export const StaffLogin: React.FC<StaffLoginProps> = ({
   open,
   onClose,
@@ -388,7 +331,6 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
       <div className="vec-staff-panel">
         {step === 'role' && (
           <div className="vec-staff-card vec-staff-role-card">
-            <CardCornerWaves />
 
             <div className="vec-staff-role-header">
               <div className="vec-staff-role-badge" aria-hidden="true">
@@ -450,7 +392,6 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
 
         {step === 'login' && selectedRole && (
           <div className="vec-staff-card vec-staff-login-card">
-            <CardCornerWaves />
             <h2 id="vec-staff-login-title" className="vec-staff-title">
               Login
             </h2>
@@ -543,7 +484,6 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
 
         {step === 'email-verification' && (
           <div className="vec-staff-card vec-staff-login-card">
-            <CardCornerWaves />
             <h2 id="vec-staff-verify-title" className="vec-staff-title">
               Email verification
             </h2>
@@ -616,7 +556,6 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({
 
         {step === 'change-password' && (
           <div className="vec-staff-card vec-staff-login-card">
-            <CardCornerWaves />
             <h2 id="vec-staff-change-title" className="vec-staff-title">
               Change Password
             </h2>

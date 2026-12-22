@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { VideoHero } from './components/VideoHero';
 import { StaffLogin, type StaffRole } from './components/StaffLogin';
 import { DomainHeadPortal } from './components/DomainHeadPortal';
+import { DomainHeadDashboard } from './components/DomainHeadDashboard';
 
 export function App() {
   const [loginOpen, setLoginOpen] = useState(false);
@@ -12,6 +13,7 @@ export function App() {
     Partial<Record<StaffRole, string>>
   >({
     Principal: 'nts',
+    'Domain Head': 'nts',
   });
 
   const handleLoginSuccess = (role: StaffRole) => {
@@ -30,6 +32,8 @@ export function App() {
     <LanguageProvider>
       {activeRole === 'Principal' ? (
         <DomainHeadPortal onLogout={() => setActiveRole(null)} />
+      ) : activeRole === 'Domain Head' ? (
+        <DomainHeadDashboard onLogout={() => setActiveRole(null)} />
       ) : (
         <div className="vec-app">
           <Header onOpenLogin={() => setLoginOpen(true)} />

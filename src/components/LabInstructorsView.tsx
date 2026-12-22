@@ -258,7 +258,7 @@ export const LabInstructorsView: React.FC<LabInstructorsViewProps> = ({
 }) => {
   return (
     <CategoryCardsView
-      title="LAB INSTRUCTORS HEAD (HODs)"
+      title="LAB INSTRUCTORS HEAD"
       items={DEPARTMENTS}
       onBack={onBack}
       onLogout={onLogout}
