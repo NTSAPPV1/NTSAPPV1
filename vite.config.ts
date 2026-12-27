@@ -5,10 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': {
-        target: 'https://ntsappv1.onrender.com',
-        changeOrigin: true,
-      },
+      '/api': { target: 'https://ntsappv1.onrender.com', changeOrigin: true },
     },
   },
 })
