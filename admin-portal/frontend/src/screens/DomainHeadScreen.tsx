@@ -71,7 +71,7 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
   onOpenPortalDrawer,
 }) => {
   const { isMobile, isDesktop } = useResponsive();
-  const { t } = useLanguage();
+  const { t, tr } = useLanguage();
   const [allTasks, setAllTasks] = useState<UnifiedTask[]>([]);
   const [activePage, setActivePage] = useState<string>('overview');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -422,7 +422,11 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
                 </Pressable>
               ) : null}
               <Text className="text-[22px] font-bold text-slate-900">
-                {isOverview ? t.overview : currentDept?.name || t.overview}
+                {isOverview
+                  ? t.overview
+                  : currentDept
+                    ? tr(currentDept.name)
+                    : t.overview}
               </Text>
             </View>
 
@@ -536,18 +540,17 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
             filteredOverviewDepts.length === 0 ? (
               <View className="bg-white rounded-2xl border border-slate-200 p-8 items-center">
                 <Text className="text-base font-bold text-slate-900 mb-1">
-                  No matching tasks found
+                  {t.noMatchingTasks}
                 </Text>
                 <Text className="text-[13px] text-slate-500 text-center mb-4">
-                  Try adjusting your search query or switching the status filter
-                  back to All status.
+                  {tr('Try clearing the search box or switching to All Sections.')}
                 </Text>
                 <Pressable
                   onPress={resetFilters}
                   className="px-4 py-2 rounded-lg bg-maroon"
                 >
                   <Text className="text-white text-xs font-semibold">
-                    Reset filters
+                    {t.resetFilters}
                   </Text>
                 </Pressable>
               </View>
@@ -572,7 +575,7 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
                     <View className="flex-1 min-w-0 gap-2">
                       <View className="flex-row items-center justify-between gap-2">
                         <Text className="text-[14.5px] font-semibold text-slate-900 flex-1">
-                          {dept.name}
+                          {tr(dept.name)}
                         </Text>
                         <Text className="text-xs font-medium text-slate-500">
                           {stats.verified}/{stats.total}
@@ -599,7 +602,7 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
                               className="px-2 py-0.5 rounded bg-maroon-soft border border-maroon-border"
                             >
                               <Text className="text-[11px] font-medium text-maroon">
-                                {c.title}
+                                {tr(c.title)}
                               </Text>
                             </View>
                           ))}
@@ -644,7 +647,7 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
                     </View>
                   </View>
                   <Text className="text-[12.5px] text-slate-500 mt-0.5">
-                    Completed tasks submitted for verification ({currentDept.staffName})
+                    {t.completedPendingVerification} ({currentDept.staffName})
                   </Text>
                 </View>
 
@@ -671,13 +674,13 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
                 <View className="p-8 items-center">
                   <Text className="text-base font-bold text-slate-900 mb-1">
                     {currentDept.tasks.length === 0
-                      ? 'No completed tasks submitted yet'
-                      : 'No matching tasks found'}
+                      ? t.noCompletedTasksYet
+                      : t.noMatchingTasks}
                   </Text>
                   <Text className="text-[13px] text-slate-500 text-center mb-4">
                     {currentDept.tasks.length === 0
-                      ? `Tasks marked Completed in ${currentDept.name} will appear here for verification.`
-                      : `No tasks in ${currentDept.name} match your current search or filter.`}
+                      ? t.awaitingStaffSubmissions
+                      : tr('Try clearing the search box or switching to All Sections.')}
                   </Text>
                   {currentDept.tasks.length > 0 ? (
                     <Pressable
@@ -685,7 +688,7 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
                       className="px-4 py-2 rounded-lg bg-maroon"
                     >
                       <Text className="text-white text-xs font-semibold">
-                        Reset filters
+                        {t.resetFilters}
                       </Text>
                     </Pressable>
                   ) : null}
@@ -706,13 +709,13 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
                   >
                     <View className="flex-1 min-w-0 gap-1.5">
                       <Text className="text-[14.5px] font-semibold text-slate-900">
-                        {task.title}
+                        {tr(task.title)}
                       </Text>
 
                       <View className="flex-row items-center flex-wrap gap-2">
                         <View className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
                           <Text className="text-[11px] font-medium text-slate-600">
-                            {task.departmentName} • {task.sectionTitle}
+                            {tr(task.departmentName)} • {tr(task.sectionTitle)}
                           </Text>
                         </View>
 
@@ -727,13 +730,13 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
                         {task.verified && task.verifiedAt ? (
                           <View className="px-2 py-0.5 rounded bg-verified-soft border border-verified-border">
                             <Text className="text-[11px] font-medium text-verified">
-                              Verified • {formatFullTime(task.verifiedAt)}
+                              {t.verified} • {formatFullTime(task.verifiedAt)}
                             </Text>
                           </View>
                         ) : (
                           <View className="px-2 py-0.5 rounded bg-amber-50 border border-amber-200">
                             <Text className="text-[11px] font-medium text-amber-700">
-                              Completed – Pending Verification
+                              {t.completedPendingVerification}
                             </Text>
                           </View>
                         )}
@@ -765,8 +768,8 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
           ) : null}
 
           <Text className="text-center text-xs text-slate-400 mt-6">
-            All verifications are automatically saved in your browser • Domain
-            Head Verification Portal
+            {tr('All verifications are automatically saved in your browser')} •{' '}
+            {tr('Domain Head Verification Portal')}
           </Text>
         </View>
       </ScrollView>
@@ -787,10 +790,10 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
                 </View>
                 <View>
                   <Text className="text-[15px] font-bold text-slate-900">
-                    Domain Head
+                    {t.domainHead}
                   </Text>
                   <Text className="text-[11px] text-slate-500">
-                    Verification Portal
+                    {t.verificationPortal}
                   </Text>
                 </View>
               </View>
@@ -806,14 +809,14 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
               {[
                 {
                   id: 'overview',
-                  name: 'Overview',
+                  name: t.overview,
                   ratio: `${globalTotals.verified}/${globalTotals.total}`,
                 },
                 ...departments.map((d) => {
                   const st = getTotalsForSubmittedTasks(d.tasks);
                   return {
                     id: d.id,
-                    name: d.name,
+                    name: tr(d.name),
                     ratio: `${st.verified}/${st.total}`,
                   };
                 }),

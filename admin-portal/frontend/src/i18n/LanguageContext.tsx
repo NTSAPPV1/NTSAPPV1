@@ -6,7 +6,12 @@ import React, {
   useState,
 } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AppLanguage, TRANSLATIONS, TranslationStrings } from './translations';
+import {
+  AppLanguage,
+  TRANSLATIONS,
+  TranslationStrings,
+  translateDynamicText,
+} from './translations';
 
 const LANGUAGE_STORAGE_KEY = 'adminPortalLanguage_v1';
 
@@ -14,12 +19,14 @@ interface LanguageContextValue {
   language: AppLanguage;
   setLanguage: (lang: AppLanguage) => void;
   t: TranslationStrings;
+  tr: (text: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
   language: 'en',
   setLanguage: () => {},
   t: TRANSLATIONS.en,
+  tr: (text) => text,
 });
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -46,12 +53,18 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
     void AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, lang).catch(() => {});
   }, []);
 
+  const tr = useCallback(
+    (text: string) => translateDynamicText(text, language),
+    [language],
+  );
+
   return (
     <LanguageContext.Provider
       value={{
         language,
         setLanguage,
         t: TRANSLATIONS[language],
+        tr,
       }}
     >
       {children}

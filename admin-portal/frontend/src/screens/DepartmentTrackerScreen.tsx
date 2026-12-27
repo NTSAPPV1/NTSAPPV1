@@ -45,6 +45,7 @@ import { SelectModal, SelectOption } from '../components/SelectModal';
 import { ToastBanner } from '../components/ToastBanner';
 import { AddTaskModal, SectionTasksModal } from '../components/TrackerModals';
 import { useLanguage } from '../i18n/LanguageContext';
+import { formatTaskCount } from '../i18n/translations';
 
 interface DepartmentTrackerScreenProps {
   config: TrackerConfig;
@@ -55,7 +56,7 @@ export const DepartmentTrackerScreen: React.FC<
   DepartmentTrackerScreenProps
 > = ({ config, onOpenPortalDrawer }) => {
   const { isMobile, isDesktop } = useResponsive();
-  const { t } = useLanguage();
+  const { language, t, tr } = useLanguage();
   const [allTasks, setAllTasks] = useState<UnifiedTask[]>([]);
   const [activeTab, setActiveTab] = useState<TrackerTab>('active');
   const [completedFilter, setCompletedFilter] = useState<string>('all');
@@ -312,13 +313,13 @@ export const DepartmentTrackerScreen: React.FC<
 
   const completedFilterOptions = useMemo<SelectOption[]>(
     () => [
-      { label: 'All Sections', value: 'all' },
+      { label: t.allSections, value: 'all' },
       ...config.sections.map((s) => ({
-        label: s.title,
+        label: tr(s.title),
         value: s.id,
       })),
     ],
-    [config],
+    [config, t.allSections, tr],
   );
 
   const completedGroups = useMemo(() => {
@@ -390,7 +391,7 @@ export const DepartmentTrackerScreen: React.FC<
 
                   <View className="flex-1 min-w-0">
                     <Text className="text-[18px] font-extrabold text-slate-900 tracking-tight">
-                      {config.name}
+                      {tr(config.name)}
                     </Text>
                     {config.staffMember || config.peakSeason ? (
                       <View className="flex-row flex-wrap items-center gap-1.5 mt-1.5">
@@ -404,7 +405,7 @@ export const DepartmentTrackerScreen: React.FC<
                         {config.peakSeason ? (
                           <View className="px-2.5 py-0.5 rounded-full bg-maroon-soft border border-maroon-border max-w-full">
                             <Text className="text-[11px] font-bold text-maroon">
-                              {t.scholarshipPeak}: {config.peakSeason}
+                              {t.scholarshipPeak}: {tr(config.peakSeason)}
                             </Text>
                           </View>
                         ) : null}
@@ -435,7 +436,7 @@ export const DepartmentTrackerScreen: React.FC<
                       numberOfLines={2}
                       className="text-[19px] sm:text-[20px] font-extrabold text-slate-900 tracking-tight"
                     >
-                      {config.name}
+                      {tr(config.name)}
                     </Text>
                     {config.staffMember || config.peakSeason ? (
                       <View className="flex-row flex-wrap items-center gap-1.5 mt-1.5">
@@ -449,7 +450,7 @@ export const DepartmentTrackerScreen: React.FC<
                         {config.peakSeason ? (
                           <View className="px-2.5 py-0.5 rounded-full bg-maroon-soft border border-maroon-border">
                             <Text className="text-[11px] font-bold text-maroon">
-                              {t.scholarshipPeak}: {config.peakSeason}
+                              {t.scholarshipPeak}: {tr(config.peakSeason)}
                             </Text>
                           </View>
                         ) : null}
@@ -671,8 +672,7 @@ export const DepartmentTrackerScreen: React.FC<
               <View className="gap-2.5">
                 {config.sections.map((def) => {
                   const st = getSectionStats(def.id);
-                  const countLabel =
-                    st.total === 1 ? '1 task' : `${st.total} tasks`;
+                  const countLabel = formatTaskCount(st.total, language);
                   const dotColor =
                     st.total > 0 && st.verified === st.total
                       ? '#10b981'
@@ -687,7 +687,7 @@ export const DepartmentTrackerScreen: React.FC<
                       className="bg-white rounded-2xl border border-slate-200 px-4 py-4 flex-row items-center justify-between gap-3 shadow-sm active:bg-slate-50"
                     >
                       <Text className="text-[15px] font-bold text-slate-900 flex-1">
-                        {def.title}
+                        {tr(def.title)}
                       </Text>
 
                       <View className="flex-row items-center gap-2.5 shrink-0">
@@ -720,8 +720,7 @@ export const DepartmentTrackerScreen: React.FC<
                     </Text>
                     <View className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">
                       <Text className="text-[11.5px] font-bold text-emerald-700">
-                        {overallStats.bothDone}{' '}
-                        {overallStats.bothDone === 1 ? 'task' : 'tasks'}
+                        {formatTaskCount(overallStats.bothDone, language)}
                       </Text>
                     </View>
                   </View>
@@ -749,7 +748,7 @@ export const DepartmentTrackerScreen: React.FC<
                     >
                       {completedFilterOptions.find(
                         (o) => o.value === completedFilter,
-                      )?.label || 'All Sections'}
+                      )?.label || t.allSections}
                     </Text>
                     <ChevronDown size={15} color="#64748b" />
                   </Pressable>
@@ -770,24 +769,24 @@ export const DepartmentTrackerScreen: React.FC<
               {overallStats.bothDone === 0 ? (
                 <View className="bg-white rounded-2xl border border-slate-200 p-7 items-center gap-4">
                   <Text className="text-base font-bold text-slate-900 text-center">
-                    No completed &amp; verified tasks yet
+                    {t.noCompletedVerifiedYet}
                   </Text>
                   <Pressable
                     onPress={switchToActive}
                     className="px-4 py-2.5 rounded-xl bg-maroon"
                   >
                     <Text className="text-white text-xs font-bold">
-                      ← Go to Active Tasks
+                      {t.goToActiveTasks}
                     </Text>
                   </Pressable>
                 </View>
               ) : completedGroups.length === 0 ? (
                 <View className="bg-white rounded-2xl border border-slate-200 p-7 items-center">
                   <Text className="text-base font-bold text-slate-900 mb-1">
-                    No matching completed tasks
+                    {t.noMatchingCompletedTasks}
                   </Text>
                   <Text className="text-[13px] text-slate-500 text-center mb-4">
-                    Try clearing the search box or switching to All Sections.
+                    {tr('Try clearing the search box or switching to All Sections.')}
                   </Text>
                   <Pressable
                     onPress={() => {
@@ -801,7 +800,7 @@ export const DepartmentTrackerScreen: React.FC<
                     className="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200"
                   >
                     <Text className="text-xs font-bold text-slate-700">
-                      Reset Filters
+                      {tr('Reset Filters')}
                     </Text>
                   </Pressable>
                 </View>
@@ -813,11 +812,11 @@ export const DepartmentTrackerScreen: React.FC<
                   >
                     <View className="flex-row items-center justify-between gap-2 flex-wrap">
                       <Text className="text-[15px] font-bold text-slate-900 flex-1">
-                        {def.title}
+                        {tr(def.title)}
                       </Text>
                       <View className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">
                         <Text className="text-[11px] font-bold text-emerald-700">
-                          {tasks.length} done &amp; verified
+                          {tasks.length} {tr('done & verified')}
                         </Text>
                       </View>
                     </View>
@@ -830,10 +829,10 @@ export const DepartmentTrackerScreen: React.FC<
                         >
                           <View className="gap-1">
                             <Text className="text-[14.5px] font-bold text-slate-900">
-                              {task.title}
+                              {tr(task.title)}
                             </Text>
                             <Text className="text-xs text-slate-500">
-                              Done {formatFullTime(task.completedAt)} • Verified{' '}
+                              {tr('Done')} {formatFullTime(task.completedAt)} • {tr('Verified')}{' '}
                               {formatFullTime(task.verifiedAt)}
                             </Text>
                           </View>
@@ -846,7 +845,7 @@ export const DepartmentTrackerScreen: React.FC<
                               className="flex-1 h-10 px-3 rounded-xl bg-emerald-50 border border-emerald-300 flex-row items-center justify-between"
                             >
                               <Text className="text-xs font-bold text-emerald-700">
-                                Completed
+                                {t.completed}
                               </Text>
                               <ChevronDown size={14} color="#047857" />
                             </Pressable>
@@ -859,7 +858,7 @@ export const DepartmentTrackerScreen: React.FC<
                                 strokeWidth={2.6}
                               />
                               <Text className="text-xs font-bold text-emerald-700">
-                                Verified
+                                {t.verified}
                               </Text>
                             </View>
                           </View>
@@ -873,7 +872,7 @@ export const DepartmentTrackerScreen: React.FC<
           )}
 
           <Text className="text-center text-xs text-slate-400 mt-4">
-            {t.autoSavedFooter} • {config.name}
+            {t.autoSavedFooter} • {tr(config.name)}
           </Text>
         </View>
       </ScrollView>
@@ -914,7 +913,7 @@ export const DepartmentTrackerScreen: React.FC<
 
       <SelectModal
         visible={completedFilterOpen}
-        title="Filter by Section"
+        title={t.filterBySection}
         options={completedFilterOptions}
         selectedValue={completedFilter}
         onSelect={(val) => {
@@ -926,10 +925,10 @@ export const DepartmentTrackerScreen: React.FC<
 
       <SelectModal
         visible={Boolean(statusPickerTarget)}
-        title="Completion Status"
+        title={t.completionStatus}
         options={[
-          { label: 'Completed', value: 'completed' },
-          { label: 'Not Completed', value: 'not_completed' },
+          { label: t.completed, value: 'completed' },
+          { label: t.notCompleted, value: 'not_completed' },
         ]}
         selectedValue={
           statusPickerTarget?.task.completed ? 'completed' : 'not_completed'

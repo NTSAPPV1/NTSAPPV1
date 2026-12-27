@@ -20,7 +20,7 @@ export const PortalSidebarContent: React.FC<PortalSidebarContentProps> = ({
   onClose,
   isDrawer = false,
 }) => {
-  const { t } = useLanguage();
+  const { t, tr } = useLanguage();
   const handleSelect = (id: PortalId) => {
     onSelectPortal(id);
     onClose?.();
@@ -120,7 +120,7 @@ export const PortalSidebarContent: React.FC<PortalSidebarContentProps> = ({
                       : 'font-medium text-slate-700'
                   }`}
                 >
-                  {cfg.shortName}
+                  {tr(cfg.shortName)}
                 </Text>
               </Pressable>
             );

@@ -22,6 +22,7 @@ import {
   TrackerTask,
 } from '../types';
 import { formatShortTime } from '../utils/formatters';
+import { useLanguage } from '../i18n/LanguageContext';
 import { SelectModal, SelectOption } from './SelectModal';
 
 const CUSTOM_SENTINEL = '__CUSTOM_TASK__';
@@ -56,6 +57,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
   onQuickAssign,
   onRequestCustomAdd,
 }) => {
+  const { t, tr } = useLanguage();
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState('');
   const [quickAssignVal, setQuickAssignVal] = useState('');
@@ -76,12 +78,12 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
 
   const quickAssignOptions = useMemo<SelectOption[]>(() => {
     const opts: SelectOption[] = unusedPresets.map((p) => ({
-      label: p,
+      label: tr(p),
       value: p,
     }));
-    opts.push({ label: '+ Add custom task...', value: CUSTOM_SENTINEL });
+    opts.push({ label: t.addCustomTask, value: CUSTOM_SENTINEL });
     return opts;
-  }, [unusedPresets]);
+  }, [unusedPresets, t.addCustomTask, tr]);
 
   if (!section) return null;
 
@@ -106,7 +108,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
               numberOfLines={2}
               className="text-[17px] font-extrabold text-slate-900 flex-1 min-w-0"
             >
-              {section.title}
+              {tr(section.title)}
             </Text>
 
             <Pressable
@@ -122,7 +124,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
           <View className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex-row gap-2">
             <View className="flex-1 bg-white rounded-xl border border-slate-200 p-2.5 items-center">
               <Text className="text-[10.5px] font-bold uppercase text-slate-400">
-                Total
+                {tr('Total')}
               </Text>
               <Text className="text-base font-extrabold text-slate-900">
                 {stats.total}
@@ -130,7 +132,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
             </View>
             <View className="flex-1 bg-emerald-50 rounded-xl border border-emerald-200 p-2.5 items-center">
               <Text className="text-[10.5px] font-bold uppercase text-emerald-700">
-                Done
+                {tr('Done')}
               </Text>
               <Text className="text-base font-extrabold text-emerald-700">
                 {stats.done}
@@ -138,7 +140,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
             </View>
             <View className="flex-1 bg-amber-50 rounded-xl border border-amber-200 p-2.5 items-center">
               <Text className="text-[10.5px] font-bold uppercase text-amber-700">
-                Awaiting
+                {tr('Awaiting')}
               </Text>
               <Text className="text-base font-extrabold text-amber-700">
                 {stats.awaiting}
@@ -146,7 +148,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
             </View>
             <View className="flex-1 bg-violet-50 rounded-xl border border-violet-200 p-2.5 items-center">
               <Text className="text-[10.5px] font-bold uppercase text-violet-700">
-                Verified
+                {t.verified}
               </Text>
               <Text className="text-base font-extrabold text-violet-700">
                 {stats.verified}
@@ -163,11 +165,10 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
             {tasks.length === 0 ? (
               <View className="bg-slate-50 rounded-2xl border border-dashed border-slate-300 p-6 items-center">
                 <Text className="text-sm font-bold text-slate-800 mb-1">
-                  No tasks in this section yet
+                  {tr('No tasks in this section yet')}
                 </Text>
                 <Text className="text-xs text-slate-500 text-center">
-                  Use Quick assign below or tap Add Task on the main page to add
-                  one.
+                  {tr('Use Quick assign below or tap Add Task on the main page to add one.')}
                 </Text>
               </View>
             ) : (
@@ -176,11 +177,11 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
                 const bothDone = task.completed && task.verified;
                 const timeParts: string[] = [];
                 if (task.completed && task.completedAt) {
-                  timeParts.push(`Done ${formatShortTime(task.completedAt)}`);
+                  timeParts.push(`${tr('Done')} ${formatShortTime(task.completedAt)}`);
                 }
                 if (task.verified && task.verifiedAt) {
                   timeParts.push(
-                    `Verified ${formatShortTime(task.verifiedAt)}`,
+                    `${tr('Verified')} ${formatShortTime(task.verifiedAt)}`,
                   );
                 }
 
@@ -216,7 +217,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
                             className="px-3 py-1.5 rounded-lg bg-maroon"
                           >
                             <Text className="text-white text-xs font-bold">
-                              Save
+                              {t.save}
                             </Text>
                           </Pressable>
                           <Pressable
@@ -224,7 +225,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
                             className="px-3 py-1.5 rounded-lg bg-slate-100"
                           >
                             <Text className="text-slate-700 text-xs font-semibold">
-                              Cancel
+                              {t.cancel}
                             </Text>
                           </Pressable>
                         </View>
@@ -232,7 +233,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
                     ) : (
                       <View className="flex-row items-center flex-wrap gap-1.5">
                         <Text className="text-[14.5px] font-bold text-slate-900 flex-1 min-w-[140px]">
-                          {task.title}
+                          {tr(task.title)}
                         </Text>
                         <Pressable
                           onPress={() => {
@@ -247,7 +248,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
                         {bothDone ? (
                           <View className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200">
                             <Text className="text-[11px] font-bold text-emerald-700">
-                              Completed
+                              {t.completed}
                             </Text>
                           </View>
                         ) : null}
@@ -265,7 +266,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
                       className="self-start"
                     >
                       <Text className="text-xs font-semibold text-rose-600">
-                        Remove task
+                        {t.removeTask}
                       </Text>
                     </Pressable>
 
@@ -286,7 +287,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
                               : 'text-amber-700'
                           }`}
                         >
-                          {task.completed ? 'Completed' : 'Not Completed'}
+                          {task.completed ? t.completed : t.notCompleted}
                         </Text>
                         <ChevronDown
                           size={14}
@@ -322,10 +323,10 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
                           }`}
                         >
                           {task.verified
-                            ? 'Verified'
+                            ? t.verified
                             : task.completed
-                              ? 'Pending Verification'
-                              : 'Awaiting Completion'}
+                              ? t.pendingVerification
+                              : t.awaitingCompletion}
                         </Text>
                       </View>
                     </View>
@@ -338,7 +339,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
           {/* Sticky Footer: Quick assign */}
           <View className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 gap-2">
             <Text className="text-[11.5px] font-bold uppercase tracking-wider text-slate-500">
-              Quick assign:
+              {t.quickAssign}
             </Text>
             <View className="flex-row gap-2">
               <Pressable
@@ -353,10 +354,11 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
                       : 'text-slate-500'
                   }`}
                 >
-                  {quickAssignVal ||
-                    (unusedPresets.length > 0
-                      ? `Select an available task (${unusedPresets.length})...`
-                      : 'All preset tasks added')}
+                  {quickAssignVal
+                    ? tr(quickAssignVal)
+                    : unusedPresets.length > 0
+                      ? `${t.selectAvailableTask} (${unusedPresets.length})`
+                      : t.allPresetsAdded}
                 </Text>
                 <ChevronDown size={14} color="#64748b" />
               </Pressable>
@@ -377,7 +379,7 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
                     quickAssignVal ? 'text-white' : 'text-slate-400'
                   }`}
                 >
-                  Assign
+                  {t.assign}
                 </Text>
               </Pressable>
             </View>
@@ -405,10 +407,10 @@ export const SectionTasksModal: React.FC<SectionTasksModalProps> = ({
       {/* Completion Status Picker */}
       <SelectModal
         visible={Boolean(statusPickerTask)}
-        title="Completion Status"
+        title={t.completionStatus}
         options={[
-          { label: 'Not Completed', value: 'not_completed' },
-          { label: 'Completed', value: 'completed' },
+          { label: t.notCompleted, value: 'not_completed' },
+          { label: t.completed, value: 'completed' },
         ]}
         selectedValue={
           statusPickerTask?.completed ? 'completed' : 'not_completed'
@@ -444,6 +446,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
   onClose,
   onSubmit,
 }) => {
+  const { t, tr } = useLanguage();
   const defaultSec =
     initialSectionId && config.sections.some((s) => s.id === initialSectionId)
       ? initialSectionId
@@ -474,20 +477,20 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
   const sectionOptions = useMemo<SelectOption[]>(
     () =>
       config.sections.map((s) => ({
-        label: s.title,
+        label: tr(s.title),
         value: s.id,
       })),
-    [config],
+    [config, tr],
   );
 
   const taskOptions = useMemo<SelectOption[]>(() => {
     const presets = (currentSection?.presets || []).map((p) => ({
-      label: p,
+      label: tr(p),
       value: p,
     }));
-    presets.push({ label: '+ Add custom task...', value: CUSTOM_SENTINEL });
+    presets.push({ label: t.addCustomTask, value: CUSTOM_SENTINEL });
     return presets;
-  }, [currentSection]);
+  }, [currentSection, t.addCustomTask, tr]);
 
   const isCustomMode = selectedPreset === CUSTOM_SENTINEL;
 
@@ -522,10 +525,10 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           <View className="px-5 py-4 border-b border-slate-200 flex-row items-center justify-between">
             <View>
               <Text className="text-[17px] font-extrabold text-slate-900">
-                Add Task
+                {t.addTask}
               </Text>
               <Text className="text-xs text-slate-500 mt-0.5">
-                Select List Name and Task List Name
+                {t.listNameLabel} • {t.taskListNameLabel}
               </Text>
             </View>
             <Pressable
@@ -539,14 +542,14 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           <View className="p-5 gap-4">
             <View className="gap-1.5">
               <Text className="text-xs font-bold text-slate-700">
-                List Name
+                {t.listNameLabel}
               </Text>
               <Pressable
                 onPress={() => setListPickerOpen(true)}
                 className="h-11 px-3.5 rounded-xl bg-white border border-slate-200 flex-row items-center justify-between"
               >
                 <Text numberOfLines={1} className="text-sm text-slate-900 flex-1">
-                  {currentSection ? currentSection.title : 'Select list'}
+                  {currentSection ? tr(currentSection.title) : t.listNameLabel}
                 </Text>
                 <ChevronDown size={15} color="#64748b" />
               </Pressable>
@@ -554,14 +557,14 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
 
             <View className="gap-1.5">
               <Text className="text-xs font-bold text-slate-700">
-                Task List Name
+                {t.taskListNameLabel}
               </Text>
               <Pressable
                 onPress={() => setTaskPickerOpen(true)}
                 className="h-11 px-3.5 rounded-xl bg-white border border-slate-200 flex-row items-center justify-between"
               >
                 <Text numberOfLines={1} className="text-sm text-slate-900 flex-1">
-                  {isCustomMode ? '+ Add custom task...' : selectedPreset}
+                  {isCustomMode ? t.addCustomTask : tr(selectedPreset)}
                 </Text>
                 <ChevronDown size={15} color="#64748b" />
               </Pressable>
@@ -570,7 +573,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
             {isCustomMode ? (
               <View className="gap-1.5">
                 <Text className="text-xs font-bold text-slate-700">
-                  Custom task name
+                  {t.customTaskNameLabel}
                 </Text>
                 <TextInput
                   value={customTitle}
@@ -578,7 +581,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
                     setCustomTitle(val);
                     if (customError && val.trim()) setCustomError(false);
                   }}
-                  placeholder="Type custom task name..."
+                  placeholder={t.customTaskPlaceholder}
                   placeholderTextColor="#94a3b8"
                   autoFocus
                   onSubmitEditing={handleSubmit}
@@ -586,7 +589,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
                 />
                 {customError ? (
                   <Text className="text-xs font-semibold text-rose-600">
-                    Please enter a task name.
+                    {t.enterTaskNameError}
                   </Text>
                 ) : null}
               </View>
@@ -598,13 +601,13 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
               onPress={onClose}
               className="px-4 py-2.5 rounded-xl bg-white border border-slate-200"
             >
-              <Text className="text-xs font-bold text-slate-700">Cancel</Text>
+              <Text className="text-xs font-bold text-slate-700">{t.cancel}</Text>
             </Pressable>
             <Pressable
               onPress={handleSubmit}
               className="px-5 py-2.5 rounded-xl bg-maroon"
             >
-              <Text className="text-xs font-bold text-white">Add</Text>
+              <Text className="text-xs font-bold text-white">{t.add}</Text>
             </Pressable>
           </View>
         </Pressable>
