@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #faf9fa;
+  color: #18181b;
+  font-family: 'DMSans_400Regular', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+textarea,
+select,
+button,
+[class*='css-text'] {
+  font-family: 'DMSans_400Regular', system-ui, -apple-system, sans-serif;
+}
+
+.font-medium {
+  font-family: 'DMSans_500Medium', 'DMSans_400Regular', system-ui, sans-serif;
+}
+
+.font-semibold {
+  font-family: 'DMSans_600SemiBold', 'DMSans_400Regular', system-ui, sans-serif;
+}
+
+.font-bold {
+  font-family: 'DMSans_700Bold', 'DMSans_400Regular', system-ui, sans-serif;
+}
+
+.font-extrabold {
+  font-family: 'DMSans_800ExtraBold', 'DMSans_700Bold', system-ui, sans-serif;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

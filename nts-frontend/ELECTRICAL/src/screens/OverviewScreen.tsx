@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  FileText,
   Plus,
   Users,
 } from 'lucide-react-native';
@@ -25,6 +26,7 @@ import type {
   TaskStatusFilter,
 } from '../types';
 import { formatDDMMYYYY, formatHeroSubtitle } from '../utils/dateUtils';
+import { exportReportAsPDF } from '../utils/pdfExport';
 import { AppShell } from '../components/AppShell';
 import { Avatar } from '../components/Avatar';
 import { PulseDot } from '../components/Badge';
@@ -52,6 +54,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
 }) => {
   const {
     state,
+    profile,
     kpis,
     setDate,
     stepDate,
@@ -434,7 +437,16 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                   </View>
 
                   <View className={`gap-2.5 ${isDesktop ? 'items-end' : ''}`}>
-                    <View className="flex-row items-center gap-2.5">
+                    <View className="flex-row flex-wrap items-center gap-2.5">
+                      <Button
+                        variant="secondary"
+                        size="lg"
+                        leftIcon={<FileText size={15} color={COLORS.brand} />}
+                        onPress={() => void exportReportAsPDF(state, profile)}
+                      >
+                        {t.exportPdf}
+                      </Button>
+
                       <Button
                         variant="secondary"
                         size="lg"

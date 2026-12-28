@@ -25,40 +25,50 @@ interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   children: React.ReactNode;
 }
 
-const VARIANT_CLASSES: Record<ButtonVariant, { container: string; text: string; spinner: string }> = {
+const VARIANT_CLASSES: Record<
+  ButtonVariant,
+  { container: string; text: string; textColor: string; spinner: string }
+> = {
   brand: {
     container: 'bg-brand border border-brand',
     text: 'text-white',
+    textColor: '#FFFFFF',
     spinner: '#FFFFFF',
   },
   secondary: {
     container: 'bg-white border border-brand-border',
     text: 'text-ink',
+    textColor: '#18181B',
     spinner: '#6B0A28',
   },
   soft: {
     container: 'bg-brand-soft border border-brand-roseborder',
     text: 'text-brand',
+    textColor: '#6B0A28',
     spinner: '#6B0A28',
   },
   danger: {
     container: 'bg-rose-50 border border-rose-200',
     text: 'text-rose-700',
+    textColor: '#BE123C',
     spinner: '#BE123C',
   },
   emerald: {
     container: 'bg-emerald-50 border border-emerald-200',
     text: 'text-emerald-800',
+    textColor: '#065F46',
     spinner: '#065F46',
   },
   dark: {
     container: 'bg-slate-900 border border-slate-900',
     text: 'text-white',
+    textColor: '#FFFFFF',
     spinner: '#FFFFFF',
   },
   ghost: {
     container: 'bg-transparent border border-transparent',
     text: 'text-muted',
+    textColor: '#64748B',
     spinner: '#64748B',
   },
 };
@@ -74,6 +84,21 @@ const ROUNDED_CLASSES = {
   xl: 'rounded-xl',
   full: 'rounded-full',
 };
+
+function isPrimitiveTextChildren(children: React.ReactNode): boolean {
+  if (typeof children === 'string' || typeof children === 'number') return true;
+  if (Array.isArray(children)) {
+    return children.every(
+      (item) =>
+        item === null ||
+        item === undefined ||
+        typeof item === 'boolean' ||
+        typeof item === 'string' ||
+        typeof item === 'number'
+    );
+  }
+  return false;
+}
 
 export const Button: React.FC<ButtonProps> = ({
   variant = 'brand',
@@ -111,8 +136,12 @@ export const Button: React.FC<ButtonProps> = ({
       ) : (
         <>
           {leftIcon ? <View className="shrink-0">{leftIcon}</View> : null}
-          {typeof children === 'string' || typeof children === 'number' ? (
-            <Text className={`font-bold ${s.text} ${v.text} ${textClassName}`} numberOfLines={1}>
+          {isPrimitiveTextChildren(children) ? (
+            <Text
+              className={`font-bold ${s.text} ${v.text} ${textClassName}`}
+              style={{ color: v.textColor }}
+              numberOfLines={1}
+            >
               {children}
             </Text>
           ) : (

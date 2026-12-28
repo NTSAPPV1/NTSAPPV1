@@ -15,6 +15,7 @@ export interface TranslationStrings {
   backToOverview: string;
   editProfile: string;
   exportCsv: string;
+  exportPdf: string;
   resetDemo: string;
   footerMeta: string;
 
@@ -290,6 +291,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
     backToOverview: 'Overview',
     editProfile: 'Edit Profile',
     exportCsv: 'Export Tasks CSV',
+    exportPdf: 'Export as PDF',
     resetDemo: 'Reset Demo Data',
     footerMeta: '6 NTS Staff · 26 Task Codes (EH-01–26)\nRotation: C → B → A → G',
 
@@ -566,6 +568,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
     backToOverview: 'முகப்பு',
     editProfile: 'சுயவிவரம் திருத்து',
     exportCsv: 'CSV பதிவிறக்கு',
+    exportPdf: 'PDF ஆகப் பதிவிறக்கு',
     resetDemo: 'மாதிரி தரவை மீட்டமை',
     footerMeta: '6 பணியாளர்கள் · 26 பணி குறியீடுகள் (EH-01–26)\nசுழற்சி: C → B → A → G',
 

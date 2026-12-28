@@ -17,7 +17,7 @@ import {
   CalendarCheck,
   ClipboardList,
   Cpu,
-  Download,
+  FileText,
   LayoutDashboard,
   Mail,
   Menu,
@@ -35,7 +35,7 @@ import { useApp } from '../context/AppContext';
 import { useResponsive } from '../hooks/useResponsive';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { RootScreenName } from '../types';
-import { exportTasksCSV } from '../utils/csvExport';
+import { exportReportAsPDF } from '../utils/pdfExport';
 import { LanguageSelector } from './LanguageSelector';
 import { EditProfileModal } from './modals/EditProfileModal';
 
@@ -128,10 +128,10 @@ export const AppShell: React.FC<AppShellProps> = ({
     onNavigate(route);
   };
 
-  const handleExportCSV = async () => {
+  const handleExportPDF = async () => {
     setProfileOpen(false);
-    const ok = await exportTasksCSV(state.tasks, state.staff, state.date);
-    showToast(ok ? 'CSV exported!' : 'Unable to export CSV', {
+    const ok = await exportReportAsPDF(state, profile);
+    showToast(ok ? 'Opening PDF report...' : 'Unable to export PDF', {
       tone: ok ? 'success' : 'error',
     });
   };
@@ -567,11 +567,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </Pressable>
 
                 <Pressable
-                  onPress={handleExportCSV}
+                  onPress={handleExportPDF}
                   className="h-9 px-3 rounded-xl bg-white border border-brand-border flex-row items-center justify-center gap-2"
                 >
-                  <Download size={14} color={COLORS.ink} />
-                  <Text className="text-xs font-semibold text-ink">{t.exportCsv}</Text>
+                  <FileText size={14} color={COLORS.ink} />
+                  <Text className="text-xs font-semibold text-ink">{t.exportPdf}</Text>
                 </Pressable>
 
                 <Pressable
