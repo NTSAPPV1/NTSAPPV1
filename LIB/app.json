@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "VEC Library NTS Monitoring",
+    "slug": "vec-library-nts-monitoring",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
