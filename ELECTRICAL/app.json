@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Domain Head Electrical & HVAC",
+    "slug": "domain-head-electrical-hvac",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "scheme": "dh-electrical",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Domain Head — Electrical & HVAC Operations",
+      "shortName": "Electrical",
+      "themeColor": "#6B0A28",
+      "backgroundColor": "#FAF9FA"
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}
