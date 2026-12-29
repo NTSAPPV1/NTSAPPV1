@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { ChevronDown, X } from 'lucide-react-native';
 import {
+  ALL_LIBRARY_TASK_OPTIONS,
+  STAFF_TASK_OPTIONS,
   TASK_CATEGORIES,
   TASK_FREQUENCIES,
 } from '../../constants/libraryData';
@@ -25,7 +27,7 @@ export const NewTaskModal: React.FC = () => {
   const [windowNote, setWindowNote] = useState('');
 
   const [pickerType, setPickerType] = useState<
-    'assignee' | 'freq' | 'category' | null
+    'task' | 'assignee' | 'freq' | 'category' | null
   >(null);
 
   useEffect(() => {
@@ -37,6 +39,14 @@ export const NewTaskModal: React.FC = () => {
     setWindowNote('');
     setPickerType(null);
   }, [newTaskModalOpen, newTaskDefaultStaffId]);
+
+  const taskOptions: SelectOption[] = useMemo(() => {
+    const list =
+      assigneeId && STAFF_TASK_OPTIONS[assigneeId]
+        ? STAFF_TASK_OPTIONS[assigneeId]
+        : ALL_LIBRARY_TASK_OPTIONS;
+    return list.map((item) => ({ label: item, value: item }));
+  }, [assigneeId]);
 
   const assigneeOptions: SelectOption[] = useMemo(
     () => [
@@ -100,18 +110,22 @@ export const NewTaskModal: React.FC = () => {
           <View className="gap-3">
             <View>
               <Text className="text-xs font-semibold text-slate-700 mb-1">
-                Task Description
+                Task
               </Text>
-              <TextInput
-                value={title}
-                onChangeText={setTitle}
-                multiline
-                numberOfLines={3}
-                placeholder="e.g., Verify SC/ST book-bank register entries"
-                placeholderTextColor="#94a3b8"
-                textAlignVertical="top"
-                className="rounded-xl border border-slate-200 p-3 text-sm text-slate-900 bg-white min-h-[82px] outline-none"
-              />
+              <Pressable
+                onPress={() => setPickerType('task')}
+                className="rounded-xl border border-slate-200 px-3 py-2.5 bg-white flex-row items-center justify-between gap-2"
+              >
+                <Text
+                  numberOfLines={2}
+                  className={`text-xs flex-1 ${
+                    title ? 'font-medium text-slate-900' : 'text-slate-400'
+                  }`}
+                >
+                  {title || 'Select a task...'}
+                </Text>
+                <ChevronDown size={14} color="#64748b" />
+              </Pressable>
             </View>
 
             <View className="flex-row gap-3">
@@ -208,11 +222,29 @@ export const NewTaskModal: React.FC = () => {
       </Pressable>
 
       <SelectModal
+        visible={pickerType === 'task'}
+        title="Task"
+        options={taskOptions}
+        selectedValue={title}
+        onSelect={(val) => setTitle(val)}
+        onClose={() => setPickerType(null)}
+      />
+
+      <SelectModal
         visible={pickerType === 'assignee'}
         title="Assign To (NTS Staff)"
         options={assigneeOptions}
         selectedValue={assigneeId}
-        onSelect={(val) => setAssigneeId(val)}
+        onSelect={(val) => {
+          setAssigneeId(val);
+          const nextList =
+            val && STAFF_TASK_OPTIONS[val]
+              ? STAFF_TASK_OPTIONS[val]
+              : ALL_LIBRARY_TASK_OPTIONS;
+          if (!nextList.includes(title)) {
+            setTitle('');
+          }
+        }}
         onClose={() => setPickerType(null)}
       />
 

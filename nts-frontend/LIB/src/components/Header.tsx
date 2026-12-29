@@ -1,17 +1,16 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { RotateCcw } from 'lucide-react-native';
 import { useLibrary } from '../context/LibraryContext';
 import { useResponsive } from '../hooks/useResponsive';
 import { TopTab } from '../types';
 
 export const Header: React.FC = () => {
-  const { topTab, setTopTab, unassignedTasks, resetDemoData } = useLibrary();
+  const { topTab, setTopTab, unassignedTasks } = useLibrary();
   const { isMobile } = useResponsive();
   const unassignedCount = unassignedTasks.length;
 
   const tabs: { id: TopTab; label: string }[] = [
-    { id: 'roster', label: 'Daily Roster' },
+    { id: 'roster', label: 'Schedule' },
     { id: 'unassigned', label: 'Unassigned' },
     { id: 'manage', label: 'Manage Staff' },
   ];
@@ -75,19 +74,6 @@ export const Header: React.FC = () => {
 
         {/* Right Controls */}
         <View className="flex-row items-center gap-2.5 shrink-0">
-          <Pressable
-            onPress={resetDemoData}
-            className="flex-row items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white active:bg-slate-50"
-            accessibilityLabel="Reset Demo Data"
-          >
-            <RotateCcw size={13} color="#64748b" />
-            {!isMobile ? (
-              <Text className="text-[11px] font-semibold text-slate-500">
-                Reset
-              </Text>
-            ) : null}
-          </Pressable>
-
           <View className="w-9 h-9 rounded-full bg-maroon-dark items-center justify-center shadow-sm">
             <Text className="text-white font-bold text-xs">DH</Text>
           </View>

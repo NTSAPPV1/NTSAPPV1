@@ -139,22 +139,17 @@ export const OverviewScreen: React.FC = () => {
               <Text className="text-xs text-white/85">
                 {globalStats.remaining} remaining
               </Text>
-              <View className="px-2.5 py-0.5 rounded-full bg-white/15">
-                <Text className="text-xs text-white font-semibold">
-                  TBC Timings: 4/4
-                </Text>
-              </View>
             </View>
           </View>
 
           <ProgressRing pct={globalStats.pct} />
         </LinearGradient>
 
-        {/* Card 2: NTS Roster */}
+        {/* Card 2: NTS Available */}
         <View className="flex-1 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex-row items-center justify-between gap-4">
           <View className="gap-2 flex-1">
             <Text className="text-sm font-medium text-slate-500">
-              NTS Roster
+              NTS Available
             </Text>
             <View className="flex-row items-baseline gap-1.5">
               <Text className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
@@ -164,9 +159,6 @@ export const OverviewScreen: React.FC = () => {
                 / {state.staff.length}
               </Text>
             </View>
-            <Text className="text-xs text-slate-500">
-              {globalStats.confirmedAttendance} confirmed · TBC shift/holidays
-            </Text>
           </View>
 
           <View className="w-11 h-11 rounded-full bg-[#FFE4E6] items-center justify-center shrink-0">

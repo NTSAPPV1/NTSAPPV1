@@ -30,6 +30,70 @@ export const TASK_FREQUENCIES: TaskFrequency[] = [
   'Periodic',
 ];
 
+export const STAFF_TASK_OPTIONS: Record<string, readonly string[]> = {
+  senthivel: [
+    'Book issue, Return and Renewal',
+    'Fine Collection for overdue of library resources',
+    'Maintaining fine register and daily user data (issuing/returning register)',
+    'Books entry in the Library Accession Register and Bill Processing work',
+    'Budget register maintenance',
+    'Verifying no dues clearances for Staff/students leaving from the college',
+    'Newspaper stitching',
+    'Stack Room books arrangement',
+    'Collecting mails (Journals, Couriers and stationery items) from office.',
+    'Circulating Circulars to departments staff',
+    'New arrival books arrival',
+    'Stock register maintenance for Non-book materials',
+    'House Keeping',
+    'Annual Stock work',
+    'In charge for Library when librarian is absence',
+  ],
+  kumaravel: [
+    'Periodical, Project Report, Back Volumes technical work',
+    'Books arrangement',
+    'Periodicals, Project Report, Back Volume arrangements',
+    'CDs arrangement',
+    'Maintaining Student discipline',
+    'Getting signature from students for Periodicals usage',
+    'Maintaining Reference section',
+    'Maintaining Periodical section',
+    'House Keeping',
+    'Accountable for the successful running of Multimedia equipments and NPTEL',
+    'Annual stock work',
+  ],
+  panchavarnam: [
+    'Taking Bar code labels',
+    'General Book Bank and SC/ST Books issue and related works',
+    'Providing OPAC service',
+    'Transferring books to department libraries',
+    'New arrival books arrival',
+    'Classifying Books',
+    'Checking issued books in and out',
+    'Books arrangement',
+    'Pasting damaged books',
+    'Maintaining Student discipline',
+    'Checking for Library House Keeping',
+    'Annual Stock work',
+  ],
+  udaiyakkal: [
+    'Book issue, Return and Renewal',
+    'Fine Collection',
+    'News Paper Entry and Bill Processing work',
+    'Pasting damaged books',
+    'Register Entry',
+    'New arrival books arrival',
+    'Verifying no dues',
+    'Books arrangement',
+    'Annual Stock work',
+    'House Keeping',
+    'Other work assigned by librarian',
+  ],
+};
+
+export const ALL_LIBRARY_TASK_OPTIONS: readonly string[] = Array.from(
+  new Set(Object.values(STAFF_TASK_OPTIONS).flat()),
+);
+
 export const DEFAULT_STAFF: StaffMember[] = [
   {
     id: 'senthivel',
