@@ -1,45 +1,52 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from 'react-native';
-import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Modal, Pressable, Text, View } from 'react-native';
+import Svg, { Circle, Line } from 'react-native-svg';
+import { Check, Clock, Minus, Plus, X } from 'lucide-react-native';
 
 type Meridiem = 'AM' | 'PM';
+type ClockStep = 'hour' | 'minute';
+type RangeTarget = 'start' | 'end';
 
 interface TimeParts {
-  hour: string; // 2-digit '01'..'12'
-  minute: string; // 2-digit '00'..'59'
+  hour: number; // 1..12
+  minute: number; // 0..59
   period: Meridiem;
 }
 
-const ITEM_HEIGHT = 36;
-const BOX_WIDTH = 40;
-const HOURS: string[] = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
-const MINUTES: string[] = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+const DIAL_SIZE = 248;
+const DIAL_CENTER = DIAL_SIZE / 2;
+const NUMBER_RADIUS = 92;
+const NODE_SIZE = 40;
+const CLOCK_HOURS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const CLOCK_MINUTES = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
 
 function parseSingleTime(raw: string, fallback: TimeParts): TimeParts {
-  const m = raw.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  const m = raw.trim().match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
   if (!m) return fallback;
   const h = Number(m[1]);
   const min = Number(m[2]);
   const period: Meridiem = m[3]!.toUpperCase() === 'PM' ? 'PM' : 'AM';
   if (h < 1 || h > 12 || min < 0 || min > 59) return fallback;
-  return { hour: pad2(h), minute: pad2(min), period };
+  return { hour: h, minute: min, period };
+}
+
+function addMinutes(base: TimeParts, deltaMins: number): TimeParts {
+  const base24Hour = (base.hour % 12) + (base.period === 'PM' ? 12 : 0);
+  const totalMins = (base24Hour * 60 + base.minute + deltaMins + 1440) % 1440;
+  const h24 = Math.floor(totalMins / 60);
+  const min = totalMins % 60;
+  const period: Meridiem = h24 >= 12 ? 'PM' : 'AM';
+  const hour = h24 % 12 === 0 ? 12 : h24 % 12;
+  return { hour, minute: min, period };
 }
 
 function parseSlotRange(slot: string): { start: TimeParts; end: TimeParts } {
-  const defaultStart: TimeParts = { hour: '09', minute: '00', period: 'AM' };
-  const defaultEnd: TimeParts = { hour: '10', minute: '00', period: 'AM' };
+  const defaultStart: TimeParts = { hour: 9, minute: 0, period: 'AM' };
+  const defaultEnd: TimeParts = { hour: 10, minute: 0, period: 'AM' };
   const parts = slot.split(/[–-]/);
   if (parts.length >= 2) {
     return {
@@ -47,354 +54,32 @@ function parseSlotRange(slot: string): { start: TimeParts; end: TimeParts } {
       end: parseSingleTime(parts[1]!, defaultEnd),
     };
   }
+  const singleMatch = slot.trim().match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  if (singleMatch) {
+    const start = parseSingleTime(slot, defaultStart);
+    return { start, end: addMinutes(start, 60) };
+  }
   return { start: defaultStart, end: defaultEnd };
 }
 
-function formatTimeForValue(t: TimeParts): string {
-  const hNum = Math.min(12, Math.max(1, parseInt(t.hour, 10) || 12));
-  const mNum = Math.min(59, Math.max(0, parseInt(t.minute, 10) || 0));
+function formatTime(t: TimeParts): string {
+  const hNum = Math.min(12, Math.max(1, t.hour));
+  const mNum = Math.min(59, Math.max(0, t.minute));
   return `${hNum}:${pad2(mNum)} ${t.period}`;
 }
 
-function clampIndex(idx: number, length: number): number {
-  return Math.max(0, Math.min(length - 1, idx));
-}
-
-interface InlineWheelBoxProps {
-  options: string[];
-  value: string;
-  onChange: (next: string) => void;
-  accessibilityLabel: string;
-}
-
-const InlineWheelBox: React.FC<InlineWheelBoxProps> = ({
-  options,
-  value,
-  onChange,
-  accessibilityLabel,
-}) => {
-  const scrollRef = useRef<ScrollView>(null);
-  const wheelHostRef = useRef<View>(null);
-  const [active, setActive] = useState(false);
-
-  const selectedIndex = Math.max(0, options.indexOf(value));
-  const currentIndexRef = useRef(selectedIndex);
-  const onChangeRef = useRef(onChange);
-  const optionsRef = useRef(options);
-  const wheelAccumRef = useRef(0);
-  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const ignoreScrollUntilRef = useRef(0);
-  const hasLaidOutRef = useRef(false);
-
-  onChangeRef.current = onChange;
-  optionsRef.current = options;
-
-  const scrollToIndex = useCallback((idx: number, animated: boolean) => {
-    const safeIdx = clampIndex(idx, optionsRef.current.length);
-    ignoreScrollUntilRef.current = Date.now() + (animated ? 260 : 80);
-    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
-    scrollRef.current?.scrollTo({ y: safeIdx * ITEM_HEIGHT, animated });
-  }, []);
-
-  const commitIndex = useCallback((idx: number) => {
-    const safeIdx = clampIndex(idx, optionsRef.current.length);
-    if (safeIdx !== currentIndexRef.current) {
-      currentIndexRef.current = safeIdx;
-      const nextVal = optionsRef.current[safeIdx];
-      if (nextVal !== undefined) {
-        onChangeRef.current(nextVal);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (selectedIndex !== currentIndexRef.current) {
-      currentIndexRef.current = selectedIndex;
-      if (hasLaidOutRef.current) {
-        scrollToIndex(selectedIndex, false);
-      }
-    }
-  }, [selectedIndex, scrollToIndex]);
-
-  useEffect(() => {
-    return () => {
-      if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const el = wheelHostRef.current as unknown as HTMLElement | null;
-    if (!el || typeof el.addEventListener !== 'function') return;
-
-    const getScrollNode = (): HTMLElement | null => {
-      const refObj = scrollRef.current as unknown as {
-        getScrollableNode?: () => HTMLElement | null;
-      } | null;
-      if (refObj && typeof refObj.getScrollableNode === 'function') {
-        return refObj.getScrollableNode();
-      }
-      return el.querySelector('div[style*="overflow"]') as HTMLElement | null;
-    };
-
-    const handleWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-
-      let step = 0;
-      if (Math.abs(e.deltaY) >= 40 || e.deltaMode === 1) {
-        step = e.deltaY > 0 ? 1 : -1;
-        wheelAccumRef.current = 0;
-      } else {
-        wheelAccumRef.current += e.deltaY;
-        if (Math.abs(wheelAccumRef.current) >= 24) {
-          step = wheelAccumRef.current > 0 ? 1 : -1;
-          wheelAccumRef.current = 0;
-        }
-      }
-
-      if (step !== 0) {
-        const nextIdx = clampIndex(currentIndexRef.current + step, optionsRef.current.length);
-        if (nextIdx !== currentIndexRef.current) {
-          currentIndexRef.current = nextIdx;
-          ignoreScrollUntilRef.current = Date.now() + 260;
-          if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
-          const nextVal = optionsRef.current[nextIdx];
-          if (nextVal !== undefined) onChangeRef.current(nextVal);
-          scrollRef.current?.scrollTo({ y: nextIdx * ITEM_HEIGHT, animated: true });
-        }
-      }
-    };
-
-    let dragging = false;
-    let startY = 0;
-    let startScrollTop = 0;
-
-    const handlePointerMove = (e: PointerEvent) => {
-      if (!dragging) return;
-      const scrollNode = getScrollNode();
-      if (!scrollNode) return;
-      const dy = e.clientY - startY;
-      const maxTop = (optionsRef.current.length - 1) * ITEM_HEIGHT;
-      const nextTop = Math.max(0, Math.min(maxTop, startScrollTop - dy));
-      scrollNode.scrollTop = nextTop;
-      const idx = clampIndex(Math.round(nextTop / ITEM_HEIGHT), optionsRef.current.length);
-      commitIndex(idx);
-    };
-
-    const handlePointerUp = () => {
-      if (!dragging) return;
-      dragging = false;
-      setActive(false);
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('pointercancel', handlePointerUp);
-      const scrollNode = getScrollNode();
-      if (scrollNode) {
-        const snappedIdx = clampIndex(
-          Math.round(scrollNode.scrollTop / ITEM_HEIGHT),
-          optionsRef.current.length
-        );
-        scrollToIndex(snappedIdx, true);
-        commitIndex(snappedIdx);
-      }
-    };
-
-    const handlePointerDown = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      const scrollNode = getScrollNode();
-      if (!scrollNode) return;
-      dragging = true;
-      setActive(true);
-      startY = e.clientY;
-      startScrollTop = scrollNode.scrollTop;
-      window.addEventListener('pointermove', handlePointerMove);
-      window.addEventListener('pointerup', handlePointerUp);
-      window.addEventListener('pointercancel', handlePointerUp);
-    };
-
-    el.addEventListener('wheel', handleWheel, { passive: false });
-    el.addEventListener('pointerdown', handlePointerDown);
-
-    return () => {
-      el.removeEventListener('wheel', handleWheel);
-      el.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('pointercancel', handlePointerUp);
-    };
-  }, [commitIndex, scrollToIndex]);
-
-  const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (Date.now() < ignoreScrollUntilRef.current) return;
-    const offsetY = e.nativeEvent.contentOffset.y;
-    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
-    settleTimerRef.current = setTimeout(() => {
-      if (Date.now() < ignoreScrollUntilRef.current) return;
-      const idx = clampIndex(Math.round(offsetY / ITEM_HEIGHT), optionsRef.current.length);
-      commitIndex(idx);
-    }, 60);
+function getDialCoords(indexOnDial: number, radius: number = NUMBER_RADIUS) {
+  const angleRad = ((indexOnDial * 30 - 90) * Math.PI) / 180;
+  return {
+    x: DIAL_CENTER + radius * Math.cos(angleRad),
+    y: DIAL_CENTER + radius * Math.sin(angleRad),
   };
-
-  const handleScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (Date.now() < ignoreScrollUntilRef.current) return;
-    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
-    const idx = clampIndex(
-      Math.round(e.nativeEvent.contentOffset.y / ITEM_HEIGHT),
-      optionsRef.current.length
-    );
-    commitIndex(idx);
-  };
-
-  const webScrollStyle =
-    Platform.OS === 'web'
-      ? ({
-          scrollSnapType: 'y mandatory',
-          scrollbarWidth: 'none',
-          msOverflowStyle: 'none',
-          cursor: active ? 'grabbing' : 'ns-resize',
-          userSelect: 'none',
-          WebkitUserSelect: 'none',
-        } as never)
-      : undefined;
-
-  const webItemStyle =
-    Platform.OS === 'web'
-      ? ({
-          scrollSnapAlign: 'start',
-          scrollSnapStop: 'always',
-          userSelect: 'none',
-          WebkitUserSelect: 'none',
-        } as never)
-      : undefined;
-
-  return (
-    <View
-      ref={wheelHostRef}
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={`${accessibilityLabel}: ${value}`}
-      style={{ width: BOX_WIDTH, height: ITEM_HEIGHT + 2, borderWidth: 1 }}
-      className={`rounded-lg bg-white overflow-hidden relative ${
-        active ? 'border-brand' : 'border-slate-300'
-      }`}
-    >
-      <ScrollView
-        ref={scrollRef}
-        nestedScrollEnabled
-        showsVerticalScrollIndicator={false}
-        snapToInterval={ITEM_HEIGHT}
-        snapToAlignment="start"
-        decelerationRate="fast"
-        scrollEventThrottle={16}
-        contentOffset={{ x: 0, y: selectedIndex * ITEM_HEIGHT }}
-        onLayout={() => {
-          if (!hasLaidOutRef.current) {
-            hasLaidOutRef.current = true;
-            scrollToIndex(currentIndexRef.current, false);
-          }
-        }}
-        onScroll={handleScroll}
-        onMomentumScrollEnd={handleScrollEnd}
-        onScrollEndDrag={handleScrollEnd}
-        // @ts-ignore - web utility class hides WebKit scrollbar
-        className={Platform.OS === 'web' ? 'no-scrollbar' : undefined}
-        style={[{ width: '100%', height: ITEM_HEIGHT }, webScrollStyle]}
-      >
-        {options.map((opt) => (
-          <View
-            key={opt}
-            style={[{ height: ITEM_HEIGHT }, webItemStyle]}
-            className="w-full items-center justify-center"
-          >
-            <Text selectable={false} className="text-sm font-semibold text-ink">
-              {opt}
-            </Text>
-          </View>
-        ))}
-      </ScrollView>
-
-      <View
-        pointerEvents="none"
-        className="absolute top-[1px] left-0 right-0 items-center opacity-45"
-      >
-        <ChevronUp size={8} color="#64748B" strokeWidth={2.5} />
-      </View>
-      <View
-        pointerEvents="none"
-        className="absolute bottom-[1px] left-0 right-0 items-center opacity-45"
-      >
-        <ChevronDown size={8} color="#64748B" strokeWidth={2.5} />
-      </View>
-    </View>
-  );
-};
-
-interface TimeBoxGroupProps {
-  label: string;
-  time: TimeParts;
-  onChangeHour: (val: string) => void;
-  onChangeMinute: (val: string) => void;
-  onChangePeriod: (p: Meridiem) => void;
 }
-
-const TimeBoxGroup: React.FC<TimeBoxGroupProps> = ({
-  label,
-  time,
-  onChangeHour,
-  onChangeMinute,
-  onChangePeriod,
-}) => {
-  return (
-    <View className="gap-1">
-      <Text className="text-[11px] font-medium text-muted">{label}</Text>
-      <View className="flex-row items-center gap-1">
-        <InlineWheelBox
-          options={HOURS}
-          value={time.hour}
-          onChange={onChangeHour}
-          accessibilityLabel={`${label} hour`}
-        />
-
-        <Text className="text-sm font-bold text-slate-500">:</Text>
-
-        <InlineWheelBox
-          options={MINUTES}
-          value={time.minute}
-          onChange={onChangeMinute}
-          accessibilityLabel={`${label} minute`}
-        />
-
-        <View className="ml-0.5 justify-center gap-0">
-          {(['AM', 'PM'] as const).map((p) => {
-            const active = time.period === p;
-            return (
-              <Pressable
-                key={p}
-                onPress={() => onChangePeriod(p)}
-                hitSlop={4}
-                accessibilityLabel={`${label} ${p}`}
-                className="py-0 px-0.5"
-              >
-                <Text
-                  className={`text-[10px] leading-[14px] ${
-                    active ? 'font-bold text-ink' : 'font-medium text-slate-400'
-                  }`}
-                >
-                  {p}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-    </View>
-  );
-};
 
 interface TimeSlotPickerProps {
   value: string;
   onChange: (slot: string) => void;
+  mode?: 'range' | 'single';
   compact?: boolean;
   error?: string;
 }
@@ -402,72 +87,488 @@ interface TimeSlotPickerProps {
 export const TimeSlotPicker: React.FC<TimeSlotPickerProps> = ({
   value,
   onChange,
+  mode = 'range',
+  compact = false,
   error,
 }) => {
-  const [start, setStart] = useState<TimeParts>(() => parseSlotRange(value).start);
+  const [start, setStart] = useState<TimeParts>(() =>
+    mode === 'single'
+      ? parseSingleTime(value, { hour: 2, minute: 15, period: 'PM' })
+      : parseSlotRange(value).start
+  );
   const [end, setEnd] = useState<TimeParts>(() => parseSlotRange(value).end);
 
+  const [modalOpen, setModalOpen] = useState(false);
+  const [activeTarget, setActiveTarget] = useState<RangeTarget>('start');
+  const [step, setStep] = useState<ClockStep>('hour');
+  const [draftStart, setDraftStart] = useState<TimeParts>(start);
+  const [draftEnd, setDraftEnd] = useState<TimeParts>(end);
+
   useEffect(() => {
-    const currentFormatted = `${formatTimeForValue(start)} – ${formatTimeForValue(end)}`;
+    if (mode === 'single') {
+      const parsed = parseSingleTime(value, start);
+      if (value && formatTime(parsed) !== formatTime(start)) {
+        setStart(parsed);
+      }
+      return;
+    }
+    const parsedRange = parseSlotRange(value);
+    const currentFormatted = `${formatTime(start)} – ${formatTime(end)}`;
     if (value && value !== currentFormatted) {
-      const parsed = parseSlotRange(value);
-      setStart(parsed.start);
-      setEnd(parsed.end);
+      setStart(parsedRange.start);
+      setEnd(parsedRange.end);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [value, mode]);
 
-  const emit = (nextStart: TimeParts, nextEnd: TimeParts) => {
-    onChange(`${formatTimeForValue(nextStart)} – ${formatTimeForValue(nextEnd)}`);
+  const openClock = (target: RangeTarget) => {
+    setDraftStart(start);
+    setDraftEnd(end);
+    setActiveTarget(target);
+    setStep('hour');
+    setModalOpen(true);
   };
+
+  const editingTime = activeTarget === 'start' ? draftStart : draftEnd;
+
+  const setEditingTime = (updater: (prev: TimeParts) => TimeParts) => {
+    if (activeTarget === 'start') {
+      setDraftStart((prev) => updater(prev));
+    } else {
+      setDraftEnd((prev) => updater(prev));
+    }
+  };
+
+  const handleApply = () => {
+    setStart(draftStart);
+    setEnd(draftEnd);
+    if (mode === 'single') {
+      onChange(formatTime(draftStart));
+    } else {
+      onChange(`${formatTime(draftStart)} – ${formatTime(draftEnd)}`);
+    }
+    setModalOpen(false);
+  };
+
+  const handPosition = useMemo(() => {
+    if (step === 'hour') {
+      const idx = editingTime.hour % 12; // 12 -> 0, 1..11 -> 1..11
+      return getDialCoords(idx, NUMBER_RADIUS);
+    }
+    const angleDeg = editingTime.minute * 6 - 90;
+    const angleRad = (angleDeg * Math.PI) / 180;
+    return {
+      x: DIAL_CENTER + NUMBER_RADIUS * Math.cos(angleRad),
+      y: DIAL_CENTER + NUMBER_RADIUS * Math.sin(angleRad),
+    };
+  }, [editingTime.hour, editingTime.minute, step]);
+
+  const tickMarks = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, i) => {
+        const inner = getDialCoords(i, 111);
+        const outer = getDialCoords(i, 117);
+        return { x1: inner.x, y1: inner.y, x2: outer.x, y2: outer.y };
+      }),
+    []
+  );
+
+  const isExact5Min = step === 'minute' && editingTime.minute % 5 === 0;
 
   return (
     <View>
-      <View className="flex-row flex-wrap items-end gap-3">
-        <TimeBoxGroup
-          label="From"
-          time={start}
-          onChangeHour={(hour) => {
-            const next = { ...start, hour };
-            setStart(next);
-            emit(next, end);
-          }}
-          onChangeMinute={(minute) => {
-            const next = { ...start, minute };
-            setStart(next);
-            emit(next, end);
-          }}
-          onChangePeriod={(period) => {
-            const next = { ...start, period };
-            setStart(next);
-            emit(next, end);
-          }}
-        />
+      {mode === 'single' ? (
+        <Pressable
+          onPress={() => openClock('start')}
+          accessibilityLabel={`Select time: ${value || formatTime(start)}`}
+          className={`flex-row items-center justify-between rounded-xl border bg-white ${
+            compact ? 'px-3 py-2' : 'px-3.5 py-2.5'
+          } ${error ? 'border-rose-500' : 'border-slate-200'}`}
+        >
+          <View className="flex-row items-center gap-2">
+            <View className="w-7 h-7 rounded-lg bg-maroon-soft border border-maroon-border items-center justify-center">
+              <Clock size={14} color="#7b0323" />
+            </View>
+            <Text className="text-sm font-bold text-slate-900">
+              {value ? value : formatTime(start)}
+            </Text>
+          </View>
+          <Text className="text-[11px] font-semibold text-maroon">Clock</Text>
+        </Pressable>
+      ) : (
+        <View className="flex-row flex-wrap items-center gap-2.5">
+          <Pressable
+            onPress={() => openClock('start')}
+            accessibilityLabel={`Select start time: ${formatTime(start)}`}
+            className="flex-1 min-w-[140px] flex-row items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5"
+          >
+            <View className="flex-row items-center gap-2">
+              <View className="w-7 h-7 rounded-lg bg-maroon-soft border border-maroon-border items-center justify-center">
+                <Clock size={14} color="#7b0323" />
+              </View>
+              <View>
+                <Text className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  From
+                </Text>
+                <Text className="text-sm font-bold text-slate-900">{formatTime(start)}</Text>
+              </View>
+            </View>
+          </Pressable>
 
-        <TimeBoxGroup
-          label="To"
-          time={end}
-          onChangeHour={(hour) => {
-            const next = { ...end, hour };
-            setEnd(next);
-            emit(start, next);
-          }}
-          onChangeMinute={(minute) => {
-            const next = { ...end, minute };
-            setEnd(next);
-            emit(start, next);
-          }}
-          onChangePeriod={(period) => {
-            const next = { ...end, period };
-            setEnd(next);
-            emit(start, next);
-          }}
-        />
-      </View>
+          <Text className="text-sm font-bold text-slate-400">→</Text>
 
-      {error ? (
-        <Text className="text-xs text-rose-600 mt-1 font-medium">{error}</Text>
-      ) : null}
+          <Pressable
+            onPress={() => openClock('end')}
+            accessibilityLabel={`Select end time: ${formatTime(end)}`}
+            className="flex-1 min-w-[140px] flex-row items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5"
+          >
+            <View className="flex-row items-center gap-2">
+              <View className="w-7 h-7 rounded-lg bg-maroon-soft border border-maroon-border items-center justify-center">
+                <Clock size={14} color="#7b0323" />
+              </View>
+              <View>
+                <Text className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  To
+                </Text>
+                <Text className="text-sm font-bold text-slate-900">{formatTime(end)}</Text>
+              </View>
+            </View>
+          </Pressable>
+        </View>
+      )}
+
+      {error ? <Text className="text-xs font-medium text-rose-600 mt-1">{error}</Text> : null}
+
+      <Modal visible={modalOpen} transparent animationType="fade" onRequestClose={() => setModalOpen(false)}>
+        <View className="flex-1 bg-slate-900/50 items-center justify-center p-4">
+          <Pressable onPress={() => setModalOpen(false)} className="absolute inset-0" />
+          <View
+            className="w-full max-w-[360px] bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xl"
+            style={{ backgroundColor: '#FFFFFF' }}
+          >
+            {/* Header */}
+            <View className="px-5 py-3.5 border-b border-slate-100 flex-row items-center justify-between bg-white">
+              <View className="flex-row items-center gap-2">
+                <View className="w-7 h-7 rounded-lg bg-maroon-soft border border-maroon-border items-center justify-center">
+                  <Clock size={15} color="#7b0323" />
+                </View>
+                <Text className="text-sm font-bold text-slate-900">
+                  {mode === 'single' ? 'Select Time' : 'Select Time Window'}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => setModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center"
+              >
+                <X size={16} color="#475569" />
+              </Pressable>
+            </View>
+
+            <View className="p-5 gap-4 items-center">
+              {/* From / To tabs in range mode */}
+              {mode === 'range' ? (
+                <View className="w-full flex-row gap-2 bg-slate-100 p-1 rounded-xl">
+                  {(['start', 'end'] as const).map((tKey) => {
+                    const active = activeTarget === tKey;
+                    const tObj = tKey === 'start' ? draftStart : draftEnd;
+                    return (
+                      <Pressable
+                        key={tKey}
+                        onPress={() => {
+                          setActiveTarget(tKey);
+                          setStep('hour');
+                        }}
+                        className={`flex-1 py-2 px-3 rounded-lg items-center ${
+                          active ? 'bg-white border border-slate-200' : ''
+                        }`}
+                      >
+                        <Text className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          {tKey === 'start' ? 'From' : 'To'}
+                        </Text>
+                        <Text
+                          className={`text-sm font-bold ${
+                            active ? 'text-maroon' : 'text-slate-700'
+                          }`}
+                        >
+                          {formatTime(tObj)}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : null}
+
+              {/* Big Digital Readout + AM/PM Switcher */}
+              <View className="flex-row items-center justify-center gap-2.5">
+                <Pressable
+                  onPress={() => setStep('hour')}
+                  className={`px-4 py-2 rounded-xl border ${
+                    step === 'hour'
+                      ? 'bg-maroon-soft border-maroon-border'
+                      : 'bg-slate-50 border-slate-200'
+                  }`}
+                >
+                  <Text
+                    className={`text-3xl font-bold ${
+                      step === 'hour' ? 'text-maroon' : 'text-slate-800'
+                    }`}
+                  >
+                    {pad2(editingTime.hour)}
+                  </Text>
+                </Pressable>
+
+                <Text className="text-3xl font-bold text-slate-400">:</Text>
+
+                <Pressable
+                  onPress={() => setStep('minute')}
+                  className={`px-4 py-2 rounded-xl border ${
+                    step === 'minute'
+                      ? 'bg-maroon-soft border-maroon-border'
+                      : 'bg-slate-50 border-slate-200'
+                  }`}
+                >
+                  <Text
+                    className={`text-3xl font-bold ${
+                      step === 'minute' ? 'text-maroon' : 'text-slate-800'
+                    }`}
+                  >
+                    {pad2(editingTime.minute)}
+                  </Text>
+                </Pressable>
+
+                <View className="ml-1 rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+                  {(['AM', 'PM'] as const).map((p) => {
+                    const active = editingTime.period === p;
+                    return (
+                      <Pressable
+                        key={p}
+                        onPress={() => setEditingTime((prev) => ({ ...prev, period: p }))}
+                        className={`px-3 py-1.5 ${active ? 'bg-maroon' : 'bg-transparent'}`}
+                      >
+                        <Text
+                          className={`text-xs font-bold ${
+                            active ? 'text-white' : 'text-slate-600'
+                          }`}
+                        >
+                          {p}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* Analog Clock Face */}
+              <View
+                style={{ width: DIAL_SIZE, height: DIAL_SIZE }}
+                className="relative items-center justify-center"
+              >
+                <Svg
+                  width={DIAL_SIZE}
+                  height={DIAL_SIZE}
+                  style={{ position: 'absolute', top: 0, left: 0 }}
+                >
+                  <Circle
+                    cx={DIAL_CENTER}
+                    cy={DIAL_CENTER}
+                    r={121}
+                    fill="#f8fafc"
+                    stroke="#e2e8f0"
+                    strokeWidth={1.5}
+                  />
+                  {tickMarks.map((tm, idx) => (
+                    <Line
+                      key={idx}
+                      x1={tm.x1}
+                      y1={tm.y1}
+                      x2={tm.x2}
+                      y2={tm.y2}
+                      stroke="#cbd5e1"
+                      strokeWidth={1.5}
+                      strokeLinecap="round"
+                    />
+                  ))}
+                  <Line
+                    x1={DIAL_CENTER}
+                    y1={DIAL_CENTER}
+                    x2={handPosition.x}
+                    y2={handPosition.y}
+                    stroke="#7b0323"
+                    strokeWidth={2.5}
+                    strokeLinecap="round"
+                  />
+                  <Circle cx={DIAL_CENTER} cy={DIAL_CENTER} r={4.5} fill="#7b0323" />
+                  <Circle
+                    cx={handPosition.x}
+                    cy={handPosition.y}
+                    r={step === 'hour' || isExact5Min ? 20 : 12}
+                    fill="#7b0323"
+                  />
+                </Svg>
+
+                {step === 'hour'
+                  ? CLOCK_HOURS.map((hr, idx) => {
+                      const pos = getDialCoords(idx, NUMBER_RADIUS);
+                      const selected = editingTime.hour === hr;
+                      return (
+                        <Pressable
+                          key={hr}
+                          onPress={() => {
+                            setEditingTime((prev) => ({ ...prev, hour: hr }));
+                            setStep('minute');
+                          }}
+                          accessibilityLabel={`Select ${hr} o'clock`}
+                          style={{
+                            position: 'absolute',
+                            left: pos.x - NODE_SIZE / 2,
+                            top: pos.y - NODE_SIZE / 2,
+                            width: NODE_SIZE,
+                            height: NODE_SIZE,
+                            borderRadius: NODE_SIZE / 2,
+                          }}
+                          className="items-center justify-center"
+                        >
+                          <Text
+                            className={`text-[15px] font-bold ${
+                              selected ? 'text-white' : 'text-slate-800'
+                            }`}
+                          >
+                            {hr}
+                          </Text>
+                        </Pressable>
+                      );
+                    })
+                  : CLOCK_MINUTES.map((min, idx) => {
+                      const pos = getDialCoords(idx, NUMBER_RADIUS);
+                      const selected = editingTime.minute === min;
+                      return (
+                        <Pressable
+                          key={min}
+                          onPress={() => setEditingTime((prev) => ({ ...prev, minute: min }))}
+                          accessibilityLabel={`Select ${pad2(min)} minutes`}
+                          style={{
+                            position: 'absolute',
+                            left: pos.x - NODE_SIZE / 2,
+                            top: pos.y - NODE_SIZE / 2,
+                            width: NODE_SIZE,
+                            height: NODE_SIZE,
+                            borderRadius: NODE_SIZE / 2,
+                          }}
+                          className="items-center justify-center"
+                        >
+                          <Text
+                            className={`text-[14px] font-bold ${
+                              selected ? 'text-white' : 'text-slate-800'
+                            }`}
+                          >
+                            {pad2(min)}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+              </View>
+
+              {/* Fine Minute Control or Range Quick Presets */}
+              {step === 'minute' ? (
+                <View className="flex-row items-center gap-2">
+                  <Pressable
+                    onPress={() =>
+                      setEditingTime((prev) => ({
+                        ...prev,
+                        minute: (prev.minute + 59) % 60,
+                      }))
+                    }
+                    className="flex-row items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200"
+                  >
+                    <Minus size={12} color="#334155" />
+                    <Text className="text-xs font-bold text-slate-700">1m</Text>
+                  </Pressable>
+                  {[0, 15, 30, 45].map((mPreset) => {
+                    const active = editingTime.minute === mPreset;
+                    return (
+                      <Pressable
+                        key={mPreset}
+                        onPress={() =>
+                          setEditingTime((prev) => ({ ...prev, minute: mPreset }))
+                        }
+                        className={`px-2.5 py-1.5 rounded-lg border ${
+                          active
+                            ? 'bg-maroon-soft border-maroon-border'
+                            : 'bg-white border-slate-200'
+                        }`}
+                      >
+                        <Text
+                          className={`text-xs font-bold ${
+                            active ? 'text-maroon' : 'text-slate-600'
+                          }`}
+                        >
+                          :{pad2(mPreset)}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                  <Pressable
+                    onPress={() =>
+                      setEditingTime((prev) => ({
+                        ...prev,
+                        minute: (prev.minute + 1) % 60,
+                      }))
+                    }
+                    className="flex-row items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200"
+                  >
+                    <Plus size={12} color="#334155" />
+                    <Text className="text-xs font-bold text-slate-700">1m</Text>
+                  </Pressable>
+                </View>
+              ) : mode === 'range' ? (
+                <View className="flex-row items-center gap-1.5 flex-wrap justify-center">
+                  <Text className="text-[11px] font-semibold text-slate-400 mr-1">
+                    Duration:
+                  </Text>
+                  {[
+                    { label: '+30m', mins: 30 },
+                    { label: '+1h', mins: 60 },
+                    { label: '+2h', mins: 120 },
+                    { label: '+4h', mins: 240 },
+                  ].map((d) => (
+                    <Pressable
+                      key={d.label}
+                      onPress={() => {
+                        setDraftEnd(addMinutes(draftStart, d.mins));
+                      }}
+                      className="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200"
+                    >
+                      <Text className="text-xs font-bold text-slate-700">{d.label}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+
+              {/* Footer Actions */}
+              <View className="w-full flex-row items-center justify-between pt-3 border-t border-slate-100">
+                <Text className="text-xs font-semibold text-slate-500">
+                  {step === 'hour' ? 'Tap hour on dial' : 'Tap minute on dial'}
+                </Text>
+                <View className="flex-row gap-2">
+                  <Pressable
+                    onPress={() => setModalOpen(false)}
+                    className="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200"
+                  >
+                    <Text className="text-xs font-bold text-slate-700">Cancel</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={handleApply}
+                    className="px-4 py-2 rounded-xl bg-maroon flex-row items-center gap-1.5"
+                  >
+                    <Check size={14} color="#FFFFFF" />
+                    <Text className="text-xs font-bold text-white">Done</Text>
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };

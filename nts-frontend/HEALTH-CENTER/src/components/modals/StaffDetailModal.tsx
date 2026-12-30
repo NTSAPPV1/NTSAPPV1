@@ -10,6 +10,7 @@ import { Avatar } from '../Avatar';
 import { Button } from '../Button';
 import { Input } from '../Input';
 import { SelectPicker, type SelectOption } from '../SelectPicker';
+import { TimeSlotPicker } from '../TimeSlotPicker';
 import { LeaveCoverageModal } from './LeaveCoverageModal';
 import { NewTaskModal } from './NewTaskModal';
 
@@ -272,7 +273,10 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({ staffId, onC
                       {isEditing ? (
                         <View className="gap-2.5">
                           <Input label="Duty Title" value={editTitle} onChangeText={setEditTitle} />
-                          <Input label="Time Window" value={editTime} onChangeText={setEditTime} />
+                          <View>
+                            <Text className="text-xs font-bold text-slate-700 mb-1.5">Time Window</Text>
+                            <TimeSlotPicker value={editTime} onChange={setEditTime} />
+                          </View>
                           <SelectPicker value={editArea} options={areaOptions} onChange={setEditArea} modalTitle="Bay" />
                           <Input label="Outcome" value={editReading} onChangeText={setEditReading} />
                           <View className="flex-row justify-end gap-2">

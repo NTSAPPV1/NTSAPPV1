@@ -8,6 +8,7 @@ import type { DepartmentName, EscalationLevel, TicketDirection } from '../../typ
 import { Button } from '../Button';
 import { Input } from '../Input';
 import { SelectPicker, type SelectOption } from '../SelectPicker';
+import { TimeSlotPicker } from '../TimeSlotPicker';
 
 interface FaultTicketModalProps {
   visible: boolean;
@@ -219,8 +220,14 @@ export const FaultTicketModal: React.FC<FaultTicketModalProps> = ({
                   modalTitle="Escalation"
                 />
               </View>
-              <View className="w-28">
-                <Input label="Time" value={startTime} onChangeText={setStartTime} />
+              <View className="w-40">
+                <Text className="text-xs font-bold text-ink mb-1.5">Time</Text>
+                <TimeSlotPicker
+                  mode="single"
+                  compact
+                  value={startTime}
+                  onChange={setStartTime}
+                />
               </View>
             </View>
 
