@@ -15,6 +15,7 @@ NTSAPPV1/
 │   ├── src/                       # Main React + Vite web portal source
 │   ├── ELECTRICAL/                # Electrical & HVAC Domain Head app (Expo + RN Web)
 │   ├── HEALTH-CENTER/             # College Health Centre Domain Head app (Expo + RN Web)
+│   ├── HOSTEL/                    # VEC Hostel Wardens Domain Head app (Expo + RN Web)
 │   ├── HOUSE-KEEPING/             # House Keeping Domain Head app (Expo + RN Web)
 │   └── admin-portal/              # Standalone HTML trackers & Expo admin-portal frontend
 ├── server.js                      # Existing Express + Nodemailer OTP service (port 3001)
@@ -74,7 +75,22 @@ npx serve -s dist -l 4174
 
 Open: `http://localhost:4174`.
 
-### 3. House Keeping Domain Head (`nts-frontend/HOUSE-KEEPING`)
+### 3. VEC Hostel Wardens Domain Head (`nts-frontend/HOSTEL`)
+
+```bash
+cd nts-frontend/HOSTEL
+npm install
+npm run typecheck
+npm run web
+
+# Or build static web bundle into dist/ and serve locally
+npm run build:web
+npx serve -s dist -l 4176
+```
+
+Open: `http://localhost:4176`.
+
+### 4. House Keeping Domain Head (`nts-frontend/HOUSE-KEEPING`)
 
 ```bash
 cd nts-frontend/HOUSE-KEEPING
@@ -83,7 +99,7 @@ npm run typecheck
 npm run web
 ```
 
-### 4. Main College Web Portal (`nts-frontend/`)
+### 5. Main College Web Portal (`nts-frontend/`)
 
 ```bash
 cd nts-frontend
@@ -98,7 +114,7 @@ npm run build
 npm run preview
 ```
 
-### 5. Admin Portal App (`nts-frontend/admin-portal/frontend`)
+### 6. Admin Portal App (`nts-frontend/admin-portal/frontend`)
 
 ```bash
 cd nts-frontend/admin-portal/frontend
