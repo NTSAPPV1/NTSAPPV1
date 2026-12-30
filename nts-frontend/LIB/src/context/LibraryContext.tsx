@@ -125,7 +125,14 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({
     let mounted = true;
     loadLibraryState().then((loaded) => {
       if (mounted) {
-        setState(loaded);
+        setState({
+          ...loaded,
+          staff: loaded.staff.map((s) =>
+            s.attendanceStatus === 'TBC'
+              ? { ...s, attendanceStatus: 'Present' }
+              : s,
+          ),
+        });
         setLoading(false);
       }
     });
@@ -316,7 +323,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({
               inTime: 'TBC',
               outTime: 'TBC',
               shift: 'Mon–Sat',
-              attendanceStatus: 'TBC',
+              attendanceStatus: 'Present',
               removed: false,
             },
           ],

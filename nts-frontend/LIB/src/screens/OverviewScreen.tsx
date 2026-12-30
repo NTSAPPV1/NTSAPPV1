@@ -344,10 +344,28 @@ export const OverviewScreen: React.FC = () => {
                       isMobile ? 'self-start' : 'w-[150px] items-end'
                     }`}
                   >
-                    <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full border border-slate-200 bg-slate-50">
-                      <View className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                      <Text className="text-xs font-semibold text-slate-600">
-                        {staff.attendanceStatus} · Roster
+                    <View
+                      className={`flex-row items-center gap-1.5 px-3 py-1 rounded-full border ${
+                        staff.attendanceStatus === 'Present'
+                          ? 'border-emerald-200 bg-emerald-50'
+                          : 'border-slate-200 bg-slate-50'
+                      }`}
+                    >
+                      <View
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          staff.attendanceStatus === 'Present'
+                            ? 'bg-emerald-500'
+                            : 'bg-amber-500'
+                        }`}
+                      />
+                      <Text
+                        className={`text-xs font-semibold ${
+                          staff.attendanceStatus === 'Present'
+                            ? 'text-emerald-700'
+                            : 'text-slate-600'
+                        }`}
+                      >
+                        {staff.attendanceStatus}
                       </Text>
                     </View>
                   </View>
