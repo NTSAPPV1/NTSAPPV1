@@ -89,7 +89,7 @@ export const QuickAssignModal: React.FC<QuickAssignModalProps> = ({
                 return (
                   <View
                     key={task.id}
-                    className="rounded-xl border border-brand-border p-3.5 gap-2.5 bg-[#FAF7F8]"
+                    className="rounded-xl border border-brand-border p-3.5 gap-2.5 bg-[#f8fafc]"
                   >
                     <View className="flex-row items-start justify-between gap-2">
                       <View className="flex-1">

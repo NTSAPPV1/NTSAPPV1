@@ -215,17 +215,9 @@ export interface UserProfile {
 
 export type RootScreenName =
   | 'Overview'
-  | 'Notifications'
-  | 'ManageStaff'
-  | 'StaffDetail'
-  | 'DailyChecks'
-  | 'DailyRoutine'
-  | 'FaultsEscalations'
-  | 'ShiftsRotation'
-  | 'ShiftHandover'
-  | 'MaintenanceBilling'
-  | 'ElectricityBilling'
-  | 'CampusAssets';
+  | 'OperationsShifts'
+  | 'MaintenanceSystems'
+  | 'FaultsInbox';
 
 export type RosterViewMode = 'roster' | 'queue';
 
@@ -260,15 +252,7 @@ export interface ToastItem {
 
 export type RootStackParamList = {
   Overview: undefined;
-  Notifications: undefined;
-  ManageStaff: undefined;
-  StaffDetail: { staffId: string };
-  DailyChecks: undefined;
-  DailyRoutine: undefined;
-  FaultsEscalations: undefined;
-  ShiftsRotation: undefined;
-  ShiftHandover: undefined;
-  MaintenanceBilling: undefined;
-  ElectricityBilling: undefined;
-  CampusAssets: undefined;
+  OperationsShifts: undefined;
+  MaintenanceSystems: undefined;
+  FaultsInbox: { tab?: 'inbox' | 'tickets' | 'outgoing' | 'rules' } | undefined;
 };

@@ -158,7 +158,7 @@ export const FaultTicketModal: React.FC<FaultTicketModalProps> = ({
             {/* Ticket Direction Switcher */}
             <View className="gap-1.5">
               <Text className="text-xs font-bold text-ink">{t.ticketDirectionLabel}</Text>
-              <View className="flex-row items-center bg-[#F4EFF1] p-1 rounded-xl border border-brand-border">
+              <View className="flex-row items-center bg-[#f1f5f9] p-1 rounded-xl border border-brand-border">
                 <Pressable
                   onPress={() => setDirection('incoming')}
                   className={`flex-1 py-2 px-2 rounded-lg items-center ${

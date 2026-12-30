@@ -26,28 +26,28 @@ export const DEFAULT_PROFILE: UserProfile = {
 };
 
 export const COLORS = {
-  brand: '#6B0A28',
-  brandMid: '#7A0E30',
-  brandDeep: '#4A051A',
-  brandHover: '#570720',
-  brandSoft: '#FDF2F5',
-  brandTint: '#FCE7ED',
-  brandBorder: '#EFE7EA',
-  brandRoseBorder: '#F2C9D6',
-  maroon800: '#6B0A2B',
-  maroon900: '#4A041A',
-  maroon100: '#F9E5EB',
-  maroon50: '#FDF2F5',
-  canvas: '#FAF9FA',
-  canvasWeekly: '#F8F5F6',
+  brand: '#7b0323',
+  brandMid: '#5e021a',
+  brandDeep: '#4a0214',
+  brandHover: '#5e021a',
+  brandSoft: '#fdf0f2',
+  brandTint: '#fbe4e8',
+  brandBorder: '#e2e8f0',
+  brandRoseBorder: '#f3cdd4',
+  maroon800: '#7b0323',
+  maroon900: '#4a0214',
+  maroon100: '#fbe4e8',
+  maroon50: '#fdf0f2',
+  canvas: '#f6f7fa',
+  canvasWeekly: '#f4f7fb',
   surface: '#FFFFFF',
-  surfaceTint: '#FAF7F8',
-  pillBg: '#F4EFF1',
-  ink: '#18181B',
-  inkWarm: '#1F171A',
-  muted: '#64748B',
-  mutedWarm: '#75656B',
-  line: '#ECE4E7',
+  surfaceTint: '#f8fafc',
+  pillBg: '#f1f5f9',
+  ink: '#0f172a',
+  inkWarm: '#0f172a',
+  muted: '#64748b',
+  mutedWarm: '#64748b',
+  line: '#e2e8f0',
   emerald50: '#ECFDF5',
   emerald100: '#D1FAE5',
   emerald200: '#A7F3D0',
@@ -378,87 +378,35 @@ export const NAV_ITEMS: Array<{
   route: RootScreenName;
   label: string;
   subtitle: string;
-  group: 'Operations' | 'Daily Duties' | 'Schedules & Billing' | 'Campus';
-  icon:
-    | 'layout-dashboard'
-    | 'bell'
-    | 'shield-check'
-    | 'clipboard-list'
-    | 'alert-triangle'
-    | 'repeat'
-    | 'arrow-left-right'
-    | 'calendar-check'
-    | 'receipt'
-    | 'cpu';
+  group: 'Workspace';
+  icon: 'layout-dashboard' | 'shield-check' | 'calendar-check' | 'bell';
 }> = [
   {
     route: 'Overview',
     label: 'Overview',
-    subtitle: 'Operations',
-    group: 'Operations',
+    subtitle: 'Overview',
+    group: 'Workspace',
     icon: 'layout-dashboard',
   },
   {
-    route: 'Notifications',
-    label: 'Notification Inbox',
-    subtitle: 'Notifications',
-    group: 'Operations',
-    icon: 'bell',
-  },
-  {
-    route: 'DailyChecks',
-    label: 'Shift Checks (EH-01–04)',
-    subtitle: 'Shift Checks',
-    group: 'Daily Duties',
+    route: 'OperationsShifts',
+    label: 'Checks & Shifts',
+    subtitle: 'Checks & Shifts',
+    group: 'Workspace',
     icon: 'shield-check',
   },
   {
-    route: 'DailyRoutine',
-    label: 'Daily Routine (EH-05–12)',
-    subtitle: 'Daily Routine',
-    group: 'Daily Duties',
-    icon: 'clipboard-list',
-  },
-  {
-    route: 'FaultsEscalations',
-    label: 'Faults & Escalations',
-    subtitle: 'Faults & Escalations',
-    group: 'Daily Duties',
-    icon: 'alert-triangle',
-  },
-  {
-    route: 'ShiftsRotation',
-    label: 'Shifts & Rotation',
-    subtitle: 'Shifts & Rotation',
-    group: 'Schedules & Billing',
-    icon: 'repeat',
-  },
-  {
-    route: 'ShiftHandover',
-    label: 'Shift Handover Log',
-    subtitle: 'Shift Handover',
-    group: 'Schedules & Billing',
-    icon: 'arrow-left-right',
-  },
-  {
-    route: 'MaintenanceBilling',
-    label: 'Planned Maintenance',
-    subtitle: 'Planned Maintenance',
-    group: 'Schedules & Billing',
+    route: 'MaintenanceSystems',
+    label: 'Maintenance & EB',
+    subtitle: 'Maintenance & EB',
+    group: 'Workspace',
     icon: 'calendar-check',
   },
   {
-    route: 'ElectricityBilling',
-    label: 'EB Billing (EH-15–17)',
-    subtitle: 'Electricity Billing',
-    group: 'Schedules & Billing',
-    icon: 'receipt',
-  },
-  {
-    route: 'CampusAssets',
-    label: 'Campus Systems',
-    subtitle: 'Campus Systems',
-    group: 'Campus',
-    icon: 'cpu',
+    route: 'FaultsInbox',
+    label: 'Faults & Inbox',
+    subtitle: 'Faults & Inbox',
+    group: 'Workspace',
+    icon: 'bell',
   },
 ];

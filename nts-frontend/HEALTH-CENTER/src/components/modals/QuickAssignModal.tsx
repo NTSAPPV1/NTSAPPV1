@@ -49,7 +49,7 @@ export const QuickAssignModal: React.FC<QuickAssignModalProps> = ({ visible, onC
               <Text className="text-sm text-muted text-center py-8">All duties assigned!</Text>
             ) : (
               unassigned.map((task) => (
-                <View key={task.id} className="rounded-xl border border-brand-border bg-[#FAF7F8] p-3.5 gap-2.5">
+                <View key={task.id} className="rounded-xl border border-brand-border bg-[#f8fafc] p-3.5 gap-2.5">
                   <View>
                     <Text className="text-xs font-extrabold text-brand">{task.taskCode} · {task.time}</Text>
                     <Text className="text-sm font-bold text-ink mt-0.5">{task.title}</Text>
