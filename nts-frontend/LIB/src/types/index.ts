@@ -1,4 +1,30 @@
-export type TopTab = 'roster' | 'unassigned' | 'manage';
+export type TopTab =
+  | 'roster'
+  | 'notifications'
+  | 'tickets'
+  | 'unassigned'
+  | 'manage';
+
+export type TicketDirection = 'incoming' | 'outgoing';
+
+export type TicketStage = 'Case Reported' | 'Assigned' | 'Resolved & Closed';
+
+export interface LibraryTicket {
+  id: string;
+  ticketCode: string;
+  direction: TicketDirection;
+  routeLabel: string;
+  category: string;
+  title: string;
+  description: string;
+  followUpNote: string;
+  dateLabel: string;
+  timeLabel: string;
+  raisedBy: string;
+  assignedStaffId: string | null;
+  stage: TicketStage;
+  unread: boolean;
+}
 
 export type TaskCategory =
   | 'Circulation & Fines'
