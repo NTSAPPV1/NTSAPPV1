@@ -1,5 +1,8 @@
-# Logs
-logs
+
+# ==========================================
+# LOGS
+# ==========================================
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,27 +10,76 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Dependencies
-node_modules
+# ==========================================
+# NODE.JS / REACT
+# ==========================================
+node_modules/
 .pnp
 .pnp.*
-
-# Build outputs
-dist
-dist-ssr
+dist/
+dist-ssr/
 *.local
 
-# Environment & secrets
+# ==========================================
+# ENVIRONMENT & SECRETS
+# ==========================================
 .env
 .env.*
 !.env.example
 *.pem
 *.key
 
-# Editor & OS files
+# ==========================================
+# JAVA / SPRING BOOT / MAVEN
+# ==========================================
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ==========================================
+# ECLIPSE / SPRING TOOL SUITE
+# ==========================================
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# ==========================================
+# INTELLIJ IDEA
+# ==========================================
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# ==========================================
+# NETBEANS
+# ==========================================
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# ==========================================
+# VS CODE
+# ==========================================
 .vscode/*
 !.vscode/extensions.json
-.idea
+
+# ==========================================
+# EDITOR / OPERATING SYSTEM
+# ==========================================
 .DS_Store
 Thumbs.db
 *.suo
