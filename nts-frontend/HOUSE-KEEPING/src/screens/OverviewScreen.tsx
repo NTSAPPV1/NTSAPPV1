@@ -288,21 +288,6 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({ onNavigate }) =>
           <Text className="text-[11px] font-bold text-brand">{kpis.unassigned}</Text>
         </View>
       </Pressable>
-
-      <Pressable
-        onPress={() => setCurrentView('manage')}
-        className={`px-4 py-1.5 rounded-full ${currentView === 'manage' ? 'bg-white' : ''}`}
-      >
-        <Text
-          className={`text-sm ${
-            currentView === 'manage'
-              ? 'font-semibold text-brand'
-              : 'font-medium text-muted'
-          }`}
-        >
-          Manage Staff
-        </Text>
-      </Pressable>
     </View>
   );
 

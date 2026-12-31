@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -10,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  Bell,
   Check,
   CheckCheck,
   ChevronDown,
@@ -47,6 +49,7 @@ import { CircularProgressRing } from '../components/CircularProgressRing';
 import { LanguageSelector } from '../components/LanguageSelector';
 import { SelectModal, SelectOption } from '../components/SelectModal';
 import { ToastBanner } from '../components/ToastBanner';
+import { RaiseTicketModal, type RaisedTicketEntry } from '../components/RaiseTicketModal';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface DomainHeadScreenProps {
@@ -80,6 +83,10 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
   const [loading, setLoading] = useState(true);
   const [deptDrawerOpen, setDeptDrawerOpen] = useState(false);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
+  const [raiseTicketOpen, setRaiseTicketOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<RaisedTicketEntry[]>([]);
+  const unreadCount = notifications.filter((n) => !n.read).length;
   const [toast, setToast] = useState<ToastState>({
     visible: false,
     message: '',
@@ -336,7 +343,17 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
   }
 
   return (
-    <View className="flex-1 bg-canvas-head">
+    <View
+      className="flex-1 bg-canvas-head"
+      style={
+        Platform.OS === 'web' && raiseTicketOpen
+          ? ({
+              filter: 'blur(4px)',
+              transition: 'filter 160ms ease',
+            } as never)
+          : undefined
+      }
+    >
       {/* Top 3px Maroon Bar */}
       <View className="h-[3px] w-full bg-maroon" />
 
@@ -372,19 +389,52 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
             </Pressable>
           </View>
 
-          <View className="flex-row items-center gap-2 shrink-0">
+          <View className="flex-row items-center gap-1.5 sm:gap-2 shrink-0">
+            <Pressable
+              onPress={() => setRaiseTicketOpen(true)}
+              accessibilityLabel="Raise Ticket"
+              className="px-3 sm:px-4 h-9 rounded-full bg-maroon items-center justify-center shrink-0"
+            >
+              <Text className="text-xs font-bold text-white">
+                {isDesktop ? 'Raise Ticket' : 'Ticket'}
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setNotifOpen((v) => !v);
+                setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+              }}
+              accessibilityLabel="Notifications"
+              className="relative w-9 h-9 rounded-xl bg-maroon-soft border border-maroon-border items-center justify-center shrink-0"
+            >
+              <Bell size={16} color="#7b0323" />
+              {unreadCount > 0 ? (
+                <View
+                  style={{ position: 'absolute', top: -4, right: -4 }}
+                  className="min-w-[16px] h-[16px] px-1 rounded-full bg-maroon border border-white items-center justify-center"
+                >
+                  <Text className="text-[9px] font-extrabold text-white leading-none">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </Text>
+                </View>
+              ) : null}
+            </Pressable>
+
             <LanguageSelector />
 
             {isOverview ? (
               <Pressable
                 onPress={handleExportPdf}
-                className="px-3 h-9 rounded-full bg-maroon-soft border border-maroon-border flex-row items-center gap-1.5"
+                className="w-9 sm:w-auto sm:px-3 h-9 rounded-full bg-maroon-soft border border-maroon-border flex-row items-center justify-center gap-1.5 shrink-0"
                 accessibilityLabel={t.exportPdf}
               >
                 <FileText size={15} color="#7b0323" />
-                <Text className="text-xs font-bold text-maroon">
-                  {t.exportPdf}
-                </Text>
+                {isDesktop ? (
+                  <Text className="text-xs font-bold text-maroon">
+                    {t.exportPdf}
+                  </Text>
+                ) : null}
               </Pressable>
             ) : null}
 
@@ -876,6 +926,77 @@ export const DomainHeadScreen: React.FC<DomainHeadScreenProps> = ({
         onSelect={(val) => setStatusFilter(val as DomainHeadStatusFilter)}
         onClose={() => setFilterModalOpen(false)}
         accentColor="#7b0323"
+      />
+
+      {/* Notifications Popover */}
+      {notifOpen ? (
+        <Modal
+          visible={notifOpen}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setNotifOpen(false)}
+        >
+          <Pressable
+            onPress={() => setNotifOpen(false)}
+            className="flex-1 bg-slate-900/20 items-end pt-16 pr-4 sm:pr-6"
+          >
+            <Pressable
+              onPress={(e) => e.stopPropagation()}
+              className="w-80 max-w-[92vw] bg-white rounded-2xl border border-slate-200 overflow-hidden"
+              style={
+                Platform.select({
+                  web: { boxShadow: '0 25px 65px -12px rgba(15, 23, 42, 0.25)' },
+                  default: {},
+                }) as never
+              }
+            >
+              <View className="px-4 py-3 border-b border-slate-200 flex-row items-center justify-between">
+                <Text className="text-sm font-extrabold text-slate-900">
+                  Notifications
+                </Text>
+                <Pressable onPress={() => setNotifOpen(false)} className="p-1 rounded-lg">
+                  <X size={15} color="#64748b" />
+                </Pressable>
+              </View>
+              <ScrollView className="max-h-72">
+                {notifications.length === 0 ? (
+                  <View className="px-4 py-6 items-center">
+                    <Text className="text-xs font-medium text-slate-500">
+                      No notifications yet.
+                    </Text>
+                  </View>
+                ) : (
+                  notifications.map((item) => (
+                    <View
+                      key={item.id}
+                      className="px-4 py-3 border-b border-slate-100 gap-0.5"
+                    >
+                      <Text className="text-xs font-bold text-slate-900" numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      <Text className="text-[11px] text-slate-500" numberOfLines={2}>
+                        To {item.toDept} · {item.location}
+                      </Text>
+                      <Text className="text-[10px] text-slate-400 mt-0.5">
+                        {item.createdAt}
+                      </Text>
+                    </View>
+                  ))
+                )}
+              </ScrollView>
+            </Pressable>
+          </Pressable>
+        </Modal>
+      ) : null}
+
+      {/* Raise to Dept Modal */}
+      <RaiseTicketModal
+        visible={raiseTicketOpen}
+        onClose={() => setRaiseTicketOpen(false)}
+        onSubmitTicket={(ticket) => {
+          setNotifications((prev) => [ticket, ...prev]);
+          showToast(`Ticket raised to ${ticket.toDept}!`, { dotColor: '#0a8754' });
+        }}
       />
 
       {/* Toast Notification */}

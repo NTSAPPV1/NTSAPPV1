@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import {
   ArrowLeft,
+  Bell,
   Building2,
   CalendarDays,
   Clock,
@@ -31,6 +32,7 @@ import { useResponsive } from '../hooks/useResponsive';
 import type { RootScreenName } from '../types';
 import { exportTasksCSV } from '../utils/csvExport';
 import { EditProfileModal } from './modals/EditProfileModal';
+import { RaiseTicketModal, type RaisedTicketEntry } from './modals/RaiseTicketModal';
 
 interface AppShellProps {
   activeRoute: RootScreenName;
@@ -69,6 +71,16 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [raiseTicketOpen, setRaiseTicketOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<RaisedTicketEntry[]>([]);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const handleSubmitTicket = (ticket: RaisedTicketEntry) => {
+    setNotifications((prev) => [ticket, ...prev]);
+    showToast(`Ticket raised to ${ticket.toDept}!`, { tone: 'success' });
+  };
 
   const slideAnim = useRef(new Animated.Value(-290)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -198,7 +210,18 @@ export const AppShell: React.FC<AppShellProps> = ({
   );
 
   return (
-    <View className="flex-1 flex-row" style={{ backgroundColor }}>
+    <View
+      className="flex-1 flex-row"
+      style={
+        Platform.OS === 'web' && raiseTicketOpen
+          ? ({
+              backgroundColor,
+              filter: 'blur(4px)',
+              transition: 'filter 160ms ease',
+            } as never)
+          : { backgroundColor }
+      }
+    >
       {/* ==================== DESKTOP PERSISTENT SIDEBAR (>=1280px) ==================== */}
       {showPersistentSidebar ? (
         <View className="w-[260px] bg-white border-r border-brand-border flex-col shrink-0">
@@ -270,8 +293,8 @@ export const AppShell: React.FC<AppShellProps> = ({
             <View className="shrink-0">{centerDesktopNav}</View>
           ) : null}
 
-          {/* Right: Back Button + DH Profile Avatar */}
-          <View className="flex-row items-center gap-2.5 shrink-0">
+          {/* Right: Back Button + Raise Ticket + Notification Bell + DH Profile Avatar */}
+          <View className="flex-row items-center gap-1.5 sm:gap-2.5 shrink-0">
             {showBackToOverview ? (
               <Pressable
                 onPress={() => handleNav('Overview')}
@@ -289,11 +312,44 @@ export const AppShell: React.FC<AppShellProps> = ({
             ) : null}
 
             <Pressable
+              onPress={() => setRaiseTicketOpen(true)}
+              accessibilityLabel="Raise Ticket"
+              className={`rounded-full bg-brand items-center justify-center shrink-0 active:opacity-90 ${
+                isMobile ? 'h-9 px-3' : 'h-10 px-5'
+              }`}
+            >
+              <Text className={`font-bold text-white ${isMobile ? 'text-xs' : 'text-sm'}`}>
+                {isMobile ? 'Ticket' : 'Raise Ticket'}
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setNotifOpen((v) => !v);
+                setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+              }}
+              accessibilityLabel="Notifications"
+              className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-soft border border-brand-border items-center justify-center shrink-0"
+            >
+              <Bell size={18} color={COLORS.brand} />
+              {unreadCount > 0 ? (
+                <View
+                  style={{ position: 'absolute', top: -5, right: -5 }}
+                  className="min-w-[18px] h-[18px] px-1 rounded-full bg-brand border border-white items-center justify-center"
+                >
+                  <Text className="text-[10px] font-extrabold text-white leading-none">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </Text>
+                </View>
+              ) : null}
+            </Pressable>
+
+            <Pressable
               onPress={() => {
                 if (enableProfilePopover) setProfileOpen((v) => !v);
               }}
               accessibilityLabel="Account and tools menu"
-              className="w-10 h-10 rounded-full bg-brand items-center justify-center shrink-0"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand items-center justify-center shrink-0"
             >
               <Text className="text-white text-xs font-extrabold tracking-wider">DH</Text>
             </Pressable>
@@ -457,6 +513,70 @@ export const AppShell: React.FC<AppShellProps> = ({
       <EditProfileModal
         visible={editProfileOpen}
         onClose={() => setEditProfileOpen(false)}
+      />
+
+      {notifOpen ? (
+        <Modal
+          visible={notifOpen}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setNotifOpen(false)}
+        >
+          <Pressable
+            onPress={() => setNotifOpen(false)}
+            className="flex-1 bg-slate-900/20 items-end pt-16 pr-4 md:pr-6 lg:pr-8"
+          >
+            <Pressable
+              onPress={(e) => e.stopPropagation()}
+              className="w-80 max-w-[92vw] bg-white rounded-2xl border border-brand-border overflow-hidden"
+              style={
+                Platform.select({
+                  web: { boxShadow: '0 25px 65px -12px rgba(24, 24, 27, 0.25)' },
+                  default: {},
+                }) as never
+              }
+            >
+              <View className="px-4 py-3 border-b border-brand-border flex-row items-center justify-between">
+                <Text className="text-sm font-extrabold text-ink">Notifications</Text>
+                <Pressable onPress={() => setNotifOpen(false)} className="p-1 rounded-lg">
+                  <X size={15} color={COLORS.muted} />
+                </Pressable>
+              </View>
+              <ScrollView className="max-h-72">
+                {notifications.length === 0 ? (
+                  <View className="px-4 py-6 items-center">
+                    <Text className="text-xs font-medium text-muted">
+                      No notifications yet.
+                    </Text>
+                  </View>
+                ) : (
+                  notifications.map((item) => (
+                    <View
+                      key={item.id}
+                      className="px-4 py-3 border-b border-slate-100 gap-0.5"
+                    >
+                      <Text className="text-xs font-bold text-ink" numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      <Text className="text-[11px] text-muted" numberOfLines={2}>
+                        To {item.toDept} · {item.location}
+                      </Text>
+                      <Text className="text-[10px] text-slate-400 mt-0.5">
+                        {item.createdAt}
+                      </Text>
+                    </View>
+                  ))
+                )}
+              </ScrollView>
+            </Pressable>
+          </Pressable>
+        </Modal>
+      ) : null}
+
+      <RaiseTicketModal
+        visible={raiseTicketOpen}
+        onClose={() => setRaiseTicketOpen(false)}
+        onSubmitTicket={handleSubmitTicket}
       />
     </View>
   );

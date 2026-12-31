@@ -403,7 +403,6 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         else if (route === 'ManageStaff') setCurrentView('manage');
         else onNavigate(route);
       }}
-      centerDesktopNav={centerDesktopNav}
       enableProfilePopover
     >
       <View className="flex-1 relative">

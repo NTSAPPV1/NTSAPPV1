@@ -38,6 +38,7 @@ import type { RootScreenName } from '../types';
 import { exportReportAsPDF } from '../utils/pdfExport';
 import { LanguageSelector } from './LanguageSelector';
 import { EditProfileModal } from './modals/EditProfileModal';
+import { RaiseTicketModal } from './modals/RaiseTicketModal';
 
 interface AppShellProps {
   activeRoute: RootScreenName;
@@ -81,6 +82,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [raiseTicketOpen, setRaiseTicketOpen] = useState(false);
 
   const slideAnim = useRef(new Animated.Value(-290)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -267,7 +269,18 @@ export const AppShell: React.FC<AppShellProps> = ({
   );
 
   return (
-    <View className="flex-1 flex-row" style={{ backgroundColor }}>
+    <View
+      className="flex-1 flex-row"
+      style={
+        Platform.OS === 'web' && raiseTicketOpen
+          ? ({
+              backgroundColor,
+              filter: 'blur(4px)',
+              transition: 'filter 160ms ease',
+            } as never)
+          : { backgroundColor }
+      }
+    >
       {/* ==================== DESKTOP PERSISTENT SIDEBAR (>=1280px) ==================== */}
       {showPersistentSidebar ? (
         <View className="w-[260px] bg-white border-r border-brand-border flex-col shrink-0">
@@ -345,12 +358,24 @@ export const AppShell: React.FC<AppShellProps> = ({
             <View className="shrink min-w-0">{centerDesktopNav}</View>
           ) : null}
 
-          {/* Right: Notification Bell + Language Switcher + Back Button + Profile Avatar */}
-          <View className="flex-row items-center gap-2 shrink-0">
+          {/* Right: Raise Ticket + Notification Bell + Language Switcher + Back Button + Profile Avatar */}
+          <View className="flex-row items-center gap-1.5 sm:gap-2 shrink-0">
+            <Pressable
+              onPress={() => setRaiseTicketOpen(true)}
+              accessibilityLabel="Raise Ticket"
+              className={`rounded-full bg-brand items-center justify-center shrink-0 active:opacity-90 ${
+                isMobile ? 'h-9 px-3' : 'h-10 px-5'
+              }`}
+            >
+              <Text className={`font-bold text-white ${isMobile ? 'text-xs' : 'text-sm'}`}>
+                {isMobile ? 'Ticket' : 'Raise Ticket'}
+              </Text>
+            </Pressable>
+
             <Pressable
               onPress={() => handleNav('Notifications')}
               accessibilityLabel="Notification Inbox"
-              className={`relative w-10 h-10 rounded-xl border items-center justify-center shrink-0 ${
+              className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border items-center justify-center shrink-0 ${
                 effectiveActive === 'Notifications'
                   ? 'bg-brand-soft border-brand-roseborder'
                   : 'bg-white border-brand-border'
@@ -391,7 +416,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 if (enableProfilePopover) setProfileOpen((v) => !v);
               }}
               accessibilityLabel="Account and tools menu"
-              className="w-10 h-10 rounded-full bg-brand items-center justify-center shrink-0"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand items-center justify-center shrink-0"
             >
               <Text className="text-white text-xs font-extrabold tracking-wider">RM</Text>
             </Pressable>
@@ -590,6 +615,10 @@ export const AppShell: React.FC<AppShellProps> = ({
       <EditProfileModal
         visible={editProfileOpen}
         onClose={() => setEditProfileOpen(false)}
+      />
+      <RaiseTicketModal
+        visible={raiseTicketOpen}
+        onClose={() => setRaiseTicketOpen(false)}
       />
     </View>
   );

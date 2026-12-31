@@ -46,7 +46,12 @@ export type DepartmentName =
   | 'Sports & Physical Ed'
   | 'Academic Departments'
   | 'Administrative Officer (AO)'
-  | 'Electrical & HVAC';
+  | 'Electrical & HVAC'
+  | 'Health Centre'
+  | 'Electrician'
+  | 'Security'
+  | 'Mess Manager'
+  | 'Hostel Warden';
 
 export type EscalationLevel = 'Normal' | 'Medical Emergency' | 'Ambulance / Hospital';
 

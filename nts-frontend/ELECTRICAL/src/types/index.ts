@@ -35,7 +35,12 @@ export type DepartmentName =
   | 'Civil & Maintenance'
   | 'IT & Network'
   | 'Hostel Administration'
-  | 'Security & Transport';
+  | 'Security & Transport'
+  | 'Health Centre'
+  | 'Electrician'
+  | 'Security'
+  | 'Mess Manager'
+  | 'Hostel Warden';
 
 export type TicketDirection = 'internal' | 'incoming' | 'outgoing';
 
