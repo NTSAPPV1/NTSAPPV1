@@ -10,6 +10,8 @@ import { ShiftModal } from '../components/modals/ShiftModal';
 import { NewTaskModal } from '../components/modals/NewTaskModal';
 import { RaiseTicketModal, type RaisedTicketEntry } from '../components/modals/RaiseTicketModal';
 import { OverviewScreen } from '../screens/OverviewScreen';
+import { NotificationsScreen } from '../screens/NotificationsScreen';
+import { RaiseTicketScreen } from '../screens/RaiseTicketScreen';
 import { UnassignedScreen } from '../screens/UnassignedScreen';
 import { ManageStaffScreen } from '../screens/ManageStaffScreen';
 
@@ -51,6 +53,10 @@ export const AppNavigator: React.FC = () => {
           <View className="w-full max-w-6xl mx-auto px-4 sm:px-8 py-6">
             {topTab === 'roster' ? (
               <OverviewScreen />
+            ) : topTab === 'notifications' ? (
+              <NotificationsScreen />
+            ) : topTab === 'tickets' ? (
+              <RaiseTicketScreen />
             ) : topTab === 'unassigned' ? (
               <UnassignedScreen />
             ) : (

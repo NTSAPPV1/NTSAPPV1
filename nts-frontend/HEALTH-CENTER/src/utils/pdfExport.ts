@@ -84,17 +84,17 @@ function buildHealthCenterReportHTML(state: AppState, profile: UserProfile): str
     @page { size: A4; margin: 14mm; }
     * { box-sizing: border-box; }
     body { font-family: 'DM Sans', 'Segoe UI', Arial, sans-serif; color: #18181B; margin: 0; font-size: 11px; line-height: 1.45; }
-    .header { background: #6B0A28; color: #FFFFFF; padding: 16px 20px; border-radius: 10px; margin-bottom: 14px; }
+    .header { background: #7b0323; color: #FFFFFF; padding: 16px 20px; border-radius: 10px; margin-bottom: 14px; }
     .header h1 { margin: 4px 0; font-size: 18px; }
     .header p { margin: 2px 0; font-size: 11px; opacity: 0.9; }
     .kpis { display: flex; gap: 10px; margin-bottom: 14px; }
-    .kpi { flex: 1; border: 1px solid #EFE7EA; border-radius: 8px; padding: 10px 12px; background: #FAF9FA; }
+    .kpi { flex: 1; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; background: #f6f7fa; }
     .kpi .lbl { font-size: 10px; color: #64748B; text-transform: uppercase; font-weight: 700; }
-    .kpi .val { font-size: 16px; font-weight: 800; color: #6B0A28; margin-top: 2px; }
-    h2 { font-size: 13px; color: #6B0A28; margin: 14px 0 6px; border-bottom: 1px solid #EFE7EA; padding-bottom: 4px; }
+    .kpi .val { font-size: 16px; font-weight: 800; color: #7b0323; margin-top: 2px; }
+    h2 { font-size: 13px; color: #7b0323; margin: 14px 0 6px; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
     th, td { border: 1px solid #E2E8F0; padding: 6px 8px; text-align: left; vertical-align: top; }
-    th { background: #FDF2F5; color: #6B0A28; font-weight: 700; font-size: 10px; text-transform: uppercase; }
+    th { background: #fdf0f2; color: #7b0323; font-weight: 700; font-size: 10px; text-transform: uppercase; }
     .pill { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; }
     .pill.ok { background: #ECFDF5; color: #065F46; }
     .pill.warn { background: #FFFBEB; color: #92400E; }

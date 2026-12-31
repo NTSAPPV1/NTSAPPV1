@@ -37,7 +37,7 @@ export const InfoPasswordModal: React.FC<InfoPasswordModalProps> = ({ staff, onC
           className="w-full max-w-sm bg-white rounded-2xl border border-brand-border overflow-hidden"
           style={{ backgroundColor: '#FFFFFF' }}
         >
-          <View className="bg-[#FAF7F8] px-5 py-4 border-b border-slate-100 flex-row items-center justify-between gap-3">
+          <View className="bg-[#f8fafc] px-5 py-4 border-b border-slate-100 flex-row items-center justify-between gap-3">
             <View className="flex-row items-center gap-3 flex-1 min-w-0">
               <Avatar
                 initials={staff.initials}

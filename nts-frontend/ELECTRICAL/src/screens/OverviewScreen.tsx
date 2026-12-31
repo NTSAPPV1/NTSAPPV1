@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  ClipboardCheck,
+  Clock,
   FileText,
   Plus,
   Users,
@@ -41,16 +43,15 @@ import { SelectPicker, type SelectOption } from '../components/SelectPicker';
 import { LeaveCoverageModal } from '../components/modals/LeaveCoverageModal';
 import { NewTaskModal } from '../components/modals/NewTaskModal';
 import { QuickAssignModal } from '../components/modals/QuickAssignModal';
+import { StaffDetailModal } from '../components/modals/StaffDetailModal';
 import { ManageStaffView } from './ManageStaffView';
 
 interface OverviewScreenProps {
-  onNavigate: (route: RootScreenName) => void;
-  onOpenStaff: (staffId: string) => void;
+  onNavigate: (route: RootScreenName, params?: { tab?: 'inbox' | 'tickets' | 'outgoing' | 'rules' }) => void;
 }
 
 export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   onNavigate,
-  onOpenStaff,
 }) => {
   const {
     state,
@@ -75,6 +76,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   const [filterArea, setFilterArea] = useState('all');
   const [filterAttendance, setFilterAttendance] = useState<AttendanceFilter>('all');
   const [filterStatus, setFilterStatus] = useState<TaskStatusFilter>('all');
+  const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
 
   // Modals state
   const [leaveModalStaffId, setLeaveModalStaffId] = useState<string | null>(null);
@@ -270,7 +272,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   ];
 
   const centerDesktopNav = (
-    <View className="flex-row items-center bg-[#F4EFF1] p-1 rounded-full border border-brand-border gap-0.5">
+    <View className="flex-row items-center bg-[#f1f5f9] p-1 rounded-full border border-brand-border gap-0.5">
       <Pressable
         onPress={() => {
           setCurrentView('overview');
@@ -396,12 +398,11 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
 
   return (
     <AppShell
-      activeRoute={currentView === 'manage' ? 'ManageStaff' : 'Overview'}
-      pageSubtitle={currentView === 'manage' ? 'Manage Staff' : 'Operations'}
-      onNavigate={(route) => {
+      activeRoute="Overview"
+      pageSubtitle={currentView === 'manage' ? t.manageStaff : t.overview}
+      onNavigate={(route, params) => {
         if (route === 'Overview') setCurrentView('overview');
-        else if (route === 'ManageStaff') setCurrentView('manage');
-        else onNavigate(route);
+        else onNavigate(route, params);
       }}
       enableProfilePopover
     >
@@ -533,108 +534,99 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                       variant="brand"
                       size="sm"
                       fullWidth={isMobile}
-                      onPress={() => onNavigate('FaultsEscalations')}
+                      onPress={() => onNavigate('FaultsInbox', { tab: 'tickets' })}
                     >
                       {t.openFaultsBtn}
                     </Button>
                   </View>
                 ) : null}
 
-                {/* ==================== 3 LIVE KPI CARDS ==================== */}
-                <View className={isDesktop ? 'flex-row gap-5 min-w-0' : 'gap-3.5 min-w-0'}>
-                  {/* KPI 1: Tasks Completed Hero Card */}
+                {/* ==================== 3 ADMIN-STYLE KPI STAT CARDS ==================== */}
+                <View className={`gap-3 min-w-0 ${isMobile ? 'flex-col' : 'flex-row'}`}>
+                  {/* KPI 1: Tasks & Shift Checks */}
                   <Pressable
                     onPress={() => {
                       clearFilters();
                       scrollToRoster();
                     }}
-                    className={isDesktop ? 'flex-1 min-w-0' : 'w-full min-w-0'}
+                    className="flex-1 min-w-0"
                   >
-                    <HeroGradient className="rounded-2xl p-5 sm:p-6 flex-row items-center justify-between gap-4">
-                      <View className="flex-1 min-w-0">
-                        <Text className="text-xs sm:text-sm font-medium text-white/85">
+                    <Card className="p-4 flex-row items-center justify-between gap-2 h-full">
+                      <View className="flex-1 min-w-0 gap-0.5 pr-2">
+                        <Text className="text-xs font-semibold text-slate-500" numberOfLines={1}>
                           {t.tasksAndChecksCompleted}
                         </Text>
-                        <View className="mt-1.5 flex-row items-baseline gap-1.5">
-                          <Text className="text-3xl sm:text-4xl font-extrabold text-white">
+                        <View className="flex-row items-baseline gap-1">
+                          <Text className="text-[24px] font-bold text-slate-900">
                             {kpis.completed}
                           </Text>
-                          <Text className="text-base sm:text-lg font-medium text-white/70">
+                          <Text className="text-sm font-medium text-slate-400">
                             / {kpis.totalTasks}
                           </Text>
                         </View>
-                        <View className="mt-2 flex-row flex-wrap items-center gap-2">
-                          <Text className="text-xs font-medium text-white/80">
-                            {kpis.remaining} {t.remaining}
-                          </Text>
-                          <View className="px-2 py-0.5 rounded-full bg-white/15">
-                            <Text className="text-[11px] font-bold text-pink-100">
-                              {t.shiftChecksBadge}: {kpis.shiftChecksDone}/{kpis.shiftChecksTotal}
-                            </Text>
-                          </View>
-                        </View>
+                        <Text className="text-xs text-slate-500" numberOfLines={1}>
+                          {t.shiftChecksBadge}: {kpis.shiftChecksDone}/{kpis.shiftChecksTotal}
+                        </Text>
                       </View>
-
-                      <ProgressRing percent={kpis.pct} size={72} />
-                    </HeroGradient>
+                      <View className="w-11 h-11 rounded-xl bg-maroon-soft border border-maroon-border items-center justify-center shrink-0">
+                        <ClipboardCheck size={20} color="#7b0323" />
+                      </View>
+                    </Card>
                   </Pressable>
 
-                  {/* KPI 2 & KPI 3 Row */}
-                  <View
-                    className={`${
-                      isSmallMobile ? 'gap-3' : 'flex-row gap-3 sm:gap-5'
-                    } ${isDesktop ? 'flex-[2]' : 'w-full'} min-w-0`}
-                  >
-                    {/* KPI 2: Shift Attendance */}
-                    <Pressable onPress={scrollToRoster} className={isSmallMobile ? 'w-full min-w-0' : 'flex-1 min-w-0'}>
-                      <Card className="p-4 sm:p-6 flex-row items-center justify-between gap-2 h-full">
-                        <View className="flex-1 min-w-0">
-                          <Text className="text-xs sm:text-sm font-medium text-muted" numberOfLines={1}>
-                            {t.shiftAttendance}
+                  {/* KPI 2: Completed & Verified (with Admin Green ProgressRing) */}
+                  <Pressable onPress={scrollToRoster} className="flex-1 min-w-0">
+                    <Card className="p-4 flex-row items-center justify-between gap-2 h-full">
+                      <View className="flex-1 min-w-0 gap-0.5 pr-2">
+                        <Text className="text-xs font-semibold text-slate-500" numberOfLines={1}>
+                          {t.shiftAttendance}
+                        </Text>
+                        <View className="flex-row items-baseline gap-1">
+                          <Text className="text-[24px] font-bold text-slate-900">
+                            {kpis.present}
                           </Text>
-                          <View className="mt-1.5 flex-row items-baseline gap-1">
-                            <Text className="text-2xl sm:text-4xl font-extrabold text-ink">
-                              {kpis.present}
-                            </Text>
-                            <Text className="text-sm sm:text-lg font-semibold text-slate-400">
-                              / {kpis.activeStaffCount}
-                            </Text>
-                          </View>
-                          <Text className="mt-1 text-[11px] sm:text-xs font-medium text-muted" numberOfLines={2}>
-                            {kpis.absent > 0
-                              ? `${kpis.absent} / ${kpis.coveredCount} ${t.absentCovered}`
-                              : t.rotationalGeneralSplit}
+                          <Text className="text-sm font-medium text-slate-400">
+                            / {kpis.activeStaffCount}
                           </Text>
                         </View>
-                        <View className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-brand-soft border border-brand-roseborder items-center justify-center shrink-0">
-                          <Users size={18} color={COLORS.brand} />
-                        </View>
-                      </Card>
-                    </Pressable>
+                        <Text className="text-xs text-slate-500" numberOfLines={1}>
+                          {kpis.absent > 0
+                            ? `${kpis.absent} / ${kpis.coveredCount} ${t.absentCovered}`
+                            : `${kpis.verified} ${t.verifiedByHead}`}
+                        </Text>
+                      </View>
+                      <ProgressRing
+                        percent={kpis.pct}
+                        size={54}
+                        progressColor="#0a8754"
+                        trackColor="#e6e9ef"
+                        labelColor="#0f172a"
+                      />
+                    </Card>
+                  </Pressable>
 
-                    {/* KPI 3: Awaiting Verification */}
-                    <Pressable
-                      onPress={() => quickFilterStatus('Awaiting verification')}
-                      className={isSmallMobile ? 'w-full min-w-0' : 'flex-1 min-w-0'}
-                    >
-                      <Card className="p-4 sm:p-6 flex-row items-center justify-between gap-2 h-full">
-                        <View className="flex-1 min-w-0">
-                          <Text className="text-xs sm:text-sm font-medium text-muted" numberOfLines={1}>
-                            {t.awaitingVerification}
-                          </Text>
-                          <Text className="mt-1.5 text-2xl sm:text-4xl font-extrabold text-ink">
-                            {kpis.awaiting}
-                          </Text>
-                          <Text className="mt-1 text-[11px] sm:text-xs font-medium text-muted" numberOfLines={2}>
-                            {kpis.verified} {t.verifiedByHead}
-                          </Text>
-                        </View>
-                        <View className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-purple-50 border border-purple-100 items-center justify-center shrink-0">
-                          <Check size={18} color={COLORS.purple600} strokeWidth={2.5} />
-                        </View>
-                      </Card>
-                    </Pressable>
-                  </View>
+                  {/* KPI 3: Awaiting Verification */}
+                  <Pressable
+                    onPress={() => quickFilterStatus('Awaiting verification')}
+                    className="flex-1 min-w-0"
+                  >
+                    <Card className="p-4 flex-row items-center justify-between gap-2 h-full">
+                      <View className="flex-1 min-w-0 gap-0.5 pr-2">
+                        <Text className="text-xs font-semibold text-slate-500" numberOfLines={1}>
+                          {t.awaitingVerification}
+                        </Text>
+                        <Text className="text-[24px] font-bold text-brandAmber">
+                          {kpis.awaiting}
+                        </Text>
+                        <Text className="text-xs text-slate-500" numberOfLines={1}>
+                          {kpis.openFaults} {t.openFaults}
+                        </Text>
+                      </View>
+                      <View className="w-11 h-11 rounded-xl bg-brandAmber-soft border border-brandAmber-border items-center justify-center shrink-0">
+                        <Clock size={20} color="#c26a0a" />
+                      </View>
+                    </Card>
+                  </Pressable>
                 </View>
 
                 {/* ==================== DAILY OPERATIONS SECTION ==================== */}
@@ -660,7 +652,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                             </Pressable>
                           </View>
 
-                          <View className="flex-row items-center bg-[#F4EFF1] p-1 rounded-xl border border-brand-border w-full">
+                          <View className="flex-row items-center bg-[#f1f5f9] p-1 rounded-xl border border-brand-border w-full">
                             <Pressable
                               onPress={() => setRosterViewMode('roster')}
                               className={`flex-1 py-1.5 px-2 rounded-lg items-center ${
@@ -704,7 +696,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                               {t.dailyOperations}
                             </Text>
 
-                            <View className="flex-row items-center bg-[#F4EFF1] p-1 rounded-xl border border-brand-border">
+                            <View className="flex-row items-center bg-[#f1f5f9] p-1 rounded-xl border border-brand-border">
                               <Pressable
                                 onPress={() => setRosterViewMode('roster')}
                                 className={`px-3 py-1 rounded-lg ${
@@ -789,7 +781,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                         </Pressable>
 
                         <Pressable
-                          onPress={() => onNavigate('FaultsEscalations')}
+                          onPress={() => onNavigate('FaultsInbox', { tab: 'tickets' })}
                           className="px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200"
                         >
                           <Text className="text-xs font-bold text-rose-700">
@@ -799,7 +791,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
 
                         {kpis.unreadNotifications > 0 ? (
                           <Pressable
-                            onPress={() => onNavigate('Notifications')}
+                            onPress={() => onNavigate('FaultsInbox', { tab: 'inbox' })}
                             className="px-3 py-1.5 rounded-full bg-brand border border-brand"
                           >
                             <Text className="text-xs font-bold text-white">
@@ -902,7 +894,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                         <EmptyFilterState onClear={clearFilters} />
                       ) : isDesktop ? (
                         <View>
-                          <View className="flex-row items-center border-b border-slate-100 bg-[#FAF7F8] py-3.5 px-6">
+                          <View className="flex-row items-center border-b border-slate-100 bg-[#f8fafc] py-3.5 px-6">
                             <Text className="flex-[44] text-xs font-bold text-muted uppercase tracking-wider">
                               {t.technicianAndShift}
                             </Text>
@@ -921,7 +913,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                             return (
                               <Pressable
                                 key={p.id}
-                                onPress={() => onOpenStaff(p.id)}
+                                onPress={() => setSelectedStaffId(p.id)}
                                 className={`flex-row items-center py-4 px-6 ${
                                   idx < filteredStaff.length - 1 ? 'border-b border-slate-100' : ''
                                 } ${p.removed ? 'opacity-65' : ''}`}
@@ -1022,7 +1014,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                               const present = p.attendance === 'Present';
                               return (
                                 <Pressable
-                                  onPress={() => onOpenStaff(p.id)}
+                                  onPress={() => setSelectedStaffId(p.id)}
                                   className="flex-1 h-full rounded-2xl border border-brand-border bg-white p-4 gap-3 justify-between"
                                 >
                                   <View className="flex-row items-center justify-between gap-2">
@@ -1109,7 +1101,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                       <EmptyFilterState onClear={clearFilters} />
                     ) : isDesktop ? (
                       <View>
-                        <View className="flex-row items-center border-b border-slate-100 bg-[#FAF7F8] py-3.5 px-6">
+                        <View className="flex-row items-center border-b border-slate-100 bg-[#f8fafc] py-3.5 px-6">
                           <Text className="flex-[34] text-xs font-bold text-muted uppercase tracking-wider">
                             {t.taskAndCode}
                           </Text>
@@ -1171,7 +1163,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                               <View className="flex-[18] pr-3 min-w-0">
                                 {staff ? (
                                   <Pressable
-                                    onPress={() => onOpenStaff(staff.id)}
+                                    onPress={() => setSelectedStaffId(staff.id)}
                                     className="flex-row items-center gap-2 min-w-0"
                                   >
                                     <Avatar
@@ -1262,7 +1254,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                                 <View className="flex-row items-center justify-between pt-2 border-t border-slate-100">
                                   {staff ? (
                                     <Pressable
-                                      onPress={() => onOpenStaff(staff.id)}
+                                      onPress={() => setSelectedStaffId(staff.id)}
                                       className="flex-row items-center gap-2.5"
                                     >
                                       <Avatar
@@ -1358,6 +1350,11 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
       <LeaveCoverageModal
         staffId={leaveModalStaffId}
         onClose={() => setLeaveModalStaffId(null)}
+      />
+
+      <StaffDetailModal
+        staffId={selectedStaffId}
+        onClose={() => setSelectedStaffId(null)}
       />
     </AppShell>
   );

@@ -16,6 +16,7 @@ import type { DepartmentName, EscalationLevel, TicketDirection } from '../../typ
 import { Button } from '../Button';
 import { Input } from '../Input';
 import { SelectPicker, type SelectOption } from '../SelectPicker';
+import { TimeSlotPicker } from '../TimeSlotPicker';
 
 interface FaultTicketModalProps {
   visible: boolean;
@@ -158,7 +159,7 @@ export const FaultTicketModal: React.FC<FaultTicketModalProps> = ({
             {/* Ticket Direction Switcher */}
             <View className="gap-1.5">
               <Text className="text-xs font-bold text-ink">{t.ticketDirectionLabel}</Text>
-              <View className="flex-row items-center bg-[#F4EFF1] p-1 rounded-xl border border-brand-border">
+              <View className="flex-row items-center bg-[#f1f5f9] p-1 rounded-xl border border-brand-border">
                 <Pressable
                   onPress={() => setDirection('incoming')}
                   className={`flex-1 py-2 px-2 rounded-lg items-center ${
@@ -305,12 +306,13 @@ export const FaultTicketModal: React.FC<FaultTicketModalProps> = ({
                   modalTitle="Select Escalation"
                 />
               </View>
-              <View className="w-32">
-                <Input
-                  label="Start Time"
+              <View className="w-40">
+                <Text className="text-xs font-bold text-ink mb-1.5">Start Time</Text>
+                <TimeSlotPicker
+                  mode="single"
+                  compact
                   value={startTime}
-                  onChangeText={setStartTime}
-                  placeholder="2:15 PM"
+                  onChange={setStartTime}
                 />
               </View>
             </View>

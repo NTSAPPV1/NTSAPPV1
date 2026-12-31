@@ -10,14 +10,16 @@ interface ProgressRingProps {
   strokeWidth?: number;
   trackColor?: string;
   progressColor?: string;
+  labelColor?: string;
 }
 
 export const ProgressRing: React.FC<ProgressRingProps> = ({
   percent,
-  size = 70,
-  strokeWidth = 6,
-  trackColor = 'rgba(255,255,255,0.2)',
-  progressColor = '#F9A8D4',
+  size = 54,
+  strokeWidth = 5.5,
+  trackColor = '#e6e9ef',
+  progressColor = '#0a8754',
+  labelColor = '#0f172a',
 }) => {
   const radius = 29;
   const circumference = 2 * Math.PI * radius;
@@ -60,7 +62,9 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
         />
       </Svg>
       <View className="absolute inset-0 items-center justify-center">
-        <Text className="text-xs sm:text-sm font-extrabold text-white">{clamped}%</Text>
+        <Text className="text-xs font-extrabold" style={{ color: labelColor }}>
+          {clamped}%
+        </Text>
       </View>
     </View>
   );

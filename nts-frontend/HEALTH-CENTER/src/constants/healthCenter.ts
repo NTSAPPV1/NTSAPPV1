@@ -22,22 +22,22 @@ export const DEFAULT_PROFILE: UserProfile = {
 };
 
 export const COLORS = {
-  brand: '#6B0A28',
-  brandMid: '#7A0E30',
-  brandDeep: '#4A051A',
-  brandHover: '#570720',
-  brandSoft: '#FDF2F5',
-  brandTint: '#FCE7ED',
-  brandBorder: '#EFE7EA',
-  brandRoseBorder: '#F2C9D6',
-  maroon800: '#6B0A2B',
-  maroon900: '#4A041A',
-  maroon100: '#F9E5EB',
-  maroon50: '#FDF2F5',
-  canvas: '#FAF9FA',
-  ink: '#18181B',
-  muted: '#64748B',
-  line: '#ECE4E7',
+  brand: '#7b0323',
+  brandMid: '#5e021a',
+  brandDeep: '#4a0214',
+  brandHover: '#5e021a',
+  brandSoft: '#fdf0f2',
+  brandTint: '#fbe4e8',
+  brandBorder: '#e2e8f0',
+  brandRoseBorder: '#f3cdd4',
+  maroon800: '#7b0323',
+  maroon900: '#4a0214',
+  maroon100: '#fbe4e8',
+  maroon50: '#fdf0f2',
+  canvas: '#f6f7fa',
+  ink: '#0f172a',
+  muted: '#64748b',
+  line: '#e2e8f0',
   emerald50: '#ECFDF5',
   emerald100: '#D1FAE5',
   emerald200: '#A7F3D0',
@@ -216,63 +216,31 @@ export const TASK_CATEGORY_OPTIONS = [
 export const NAV_ITEMS: Array<{
   route: RootScreenName;
   label: string;
-  group: 'Operations' | 'Clinical & Registers' | 'Facilities & Governance';
-  icon:
-    | 'layout-dashboard'
-    | 'bell'
-    | 'stethoscope'
-    | 'book-open'
-    | 'pill'
-    | 'bed-double'
-    | 'alert-triangle'
-    | 'clipboard-check';
+  group: 'Workspace';
+  icon: 'layout-dashboard' | 'stethoscope' | 'pill' | 'bell';
 }> = [
   {
     route: 'Overview',
     label: 'Overview',
-    group: 'Operations',
+    group: 'Workspace',
     icon: 'layout-dashboard',
   },
   {
-    route: 'Notifications',
-    label: 'Notification Inbox',
-    group: 'Operations',
-    icon: 'bell',
-  },
-  {
-    route: 'DailyClinical',
-    label: 'Daily Clinical (HC-01–04)',
-    group: 'Clinical & Registers',
+    route: 'ClinicalRegisters',
+    label: 'Clinical & Registers',
+    group: 'Workspace',
     icon: 'stethoscope',
   },
   {
-    route: 'FiveRegisters',
-    label: 'Five Official Registers',
-    group: 'Clinical & Registers',
-    icon: 'book-open',
-  },
-  {
-    route: 'StockIndent',
-    label: 'Purchase & Stock (HC-05–09)',
-    group: 'Clinical & Registers',
+    route: 'StockAudits',
+    label: 'Stock & Audits',
+    group: 'Workspace',
     icon: 'pill',
   },
   {
-    route: 'BedsAmbulance',
-    label: 'Beds & Ambulance (14 Beds)',
-    group: 'Facilities & Governance',
-    icon: 'bed-double',
-  },
-  {
-    route: 'FaultsEscalations',
-    label: 'Emergencies & Depts',
-    group: 'Facilities & Governance',
-    icon: 'alert-triangle',
-  },
-  {
-    route: 'AnnualAudits',
-    label: 'Annual Audits (HC-10–13)',
-    group: 'Facilities & Governance',
-    icon: 'clipboard-check',
+    route: 'FaultsInbox',
+    label: 'Emergencies & Inbox',
+    group: 'Workspace',
+    icon: 'bell',
   },
 ];

@@ -33,14 +33,14 @@ export const TASK_FREQUENCIES: TaskFrequency[] = [
 export const STAFF_TASK_OPTIONS: Record<string, readonly string[]> = {
   senthivel: [
     'Book issue, Return and Renewal',
-    'Fine Collection for overdue of library resources',
-    'Maintaining fine register and daily user data (issuing/returning register)',
+    'Fine Collection',
+    'Maintain fine Register',
     'Books entry in the Library Accession Register and Bill Processing work',
     'Budget register maintenance',
-    'Verifying no dues clearances for Staff/students leaving from the college',
+    'Verifying no dues',
     'Newspaper stitching',
     'Stack Room books arrangement',
-    'Collecting mails (Journals, Couriers and stationery items) from office.',
+    'Collecting Mails from office',
     'Circulating Circulars to departments staff',
     'New arrival books arrival',
     'Stock register maintenance for Non-book materials',
@@ -53,12 +53,11 @@ export const STAFF_TASK_OPTIONS: Record<string, readonly string[]> = {
     'Books arrangement',
     'Periodicals, Project Report, Back Volume arrangements',
     'CDs arrangement',
-    'Maintaining Student discipline',
     'Getting signature from students for Periodicals usage',
     'Maintaining Reference section',
     'Maintaining Periodical section',
     'House Keeping',
-    'Accountable for the successful running of Multimedia equipments and NPTEL',
+    'Accounting for Multimedia equipments and NPTEL',
     'Annual stock work',
   ],
   panchavarnam: [
@@ -110,7 +109,7 @@ export const DEFAULT_STAFF: StaffMember[] = [
     inTime: 'TBC',
     outTime: 'TBC',
     shift: 'Mon–Sat',
-    attendanceStatus: 'TBC',
+    attendanceStatus: 'Present',
     removed: false,
   },
   {
@@ -128,7 +127,7 @@ export const DEFAULT_STAFF: StaffMember[] = [
     inTime: 'TBC',
     outTime: 'TBC',
     shift: 'Mon–Sat',
-    attendanceStatus: 'TBC',
+    attendanceStatus: 'Present',
     removed: false,
   },
   {
@@ -146,7 +145,7 @@ export const DEFAULT_STAFF: StaffMember[] = [
     inTime: 'TBC',
     outTime: 'TBC',
     shift: 'Mon–Sat',
-    attendanceStatus: 'TBC',
+    attendanceStatus: 'Present',
     removed: false,
   },
   {
@@ -164,7 +163,7 @@ export const DEFAULT_STAFF: StaffMember[] = [
     inTime: 'TBC',
     outTime: 'TBC',
     shift: 'Mon–Sat',
-    attendanceStatus: 'TBC',
+    attendanceStatus: 'Present',
     removed: false,
   },
 ];

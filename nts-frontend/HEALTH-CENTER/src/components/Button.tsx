@@ -39,13 +39,13 @@ const VARIANT_CLASSES: Record<
     container: 'bg-white border border-brand-border',
     text: 'text-ink',
     textColor: '#18181B',
-    spinner: '#6B0A28',
+    spinner: '#7b0323',
   },
   soft: {
     container: 'bg-brand-soft border border-brand-roseborder',
     text: 'text-brand',
-    textColor: '#6B0A28',
-    spinner: '#6B0A28',
+    textColor: '#7b0323',
+    spinner: '#7b0323',
   },
   danger: {
     container: 'bg-rose-50 border border-rose-200',
@@ -54,10 +54,10 @@ const VARIANT_CLASSES: Record<
     spinner: '#BE123C',
   },
   emerald: {
-    container: 'bg-emerald-50 border border-emerald-200',
-    text: 'text-emerald-800',
-    textColor: '#065F46',
-    spinner: '#065F46',
+    container: 'bg-verified-soft border border-verified-border',
+    text: 'text-verified',
+    textColor: '#0a8754',
+    spinner: '#0a8754',
   },
   dark: {
     container: 'bg-slate-900 border border-slate-900',

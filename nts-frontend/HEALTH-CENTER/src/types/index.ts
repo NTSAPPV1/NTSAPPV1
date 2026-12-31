@@ -265,15 +265,9 @@ export interface UserProfile {
 
 export type RootScreenName =
   | 'Overview'
-  | 'Notifications'
-  | 'ManageStaff'
-  | 'StaffDetail'
-  | 'DailyClinical'
-  | 'FiveRegisters'
-  | 'StockIndent'
-  | 'BedsAmbulance'
-  | 'FaultsEscalations'
-  | 'AnnualAudits';
+  | 'ClinicalRegisters'
+  | 'StockAudits'
+  | 'FaultsInbox';
 
 export type RosterViewMode = 'roster' | 'queue';
 
@@ -302,13 +296,7 @@ export interface ToastItem {
 
 export type RootStackParamList = {
   Overview: undefined;
-  Notifications: undefined;
-  ManageStaff: undefined;
-  StaffDetail: { staffId: string };
-  DailyClinical: undefined;
-  FiveRegisters: undefined;
-  StockIndent: undefined;
-  BedsAmbulance: undefined;
-  FaultsEscalations: undefined;
-  AnnualAudits: undefined;
+  ClinicalRegisters: undefined;
+  StockAudits: undefined;
+  FaultsInbox: { tab?: 'inbox' | 'tickets' | 'outgoing' | 'rules' } | undefined;
 };

@@ -22,6 +22,9 @@ export interface TranslationStrings {
   navGroupClinical: string;
   navGroupFacilities: string;
   navOverview: string;
+  navClinicalRegisters: string;
+  navStockAudits: string;
+  navFaultsInbox: string;
   navNotifications: string;
   navDailyClinical: string;
   navFiveRegisters: string;
@@ -206,6 +209,9 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
     navGroupClinical: 'Clinical & Registers',
     navGroupFacilities: 'Facilities & Governance',
     navOverview: 'Overview',
+    navClinicalRegisters: 'Clinical & Registers',
+    navStockAudits: 'Stock & Audits',
+    navFaultsInbox: 'Emergencies & Inbox',
     navNotifications: 'Notification Inbox',
     navDailyClinical: 'Daily Clinical (HC-01–04)',
     navFiveRegisters: 'Five Official Registers',
@@ -401,6 +407,9 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
     navGroupClinical: 'மருத்துவம் & பதிவேடுகள்',
     navGroupFacilities: 'வசதிகள் & தணிக்கை',
     navOverview: 'முகப்பு (Overview)',
+    navClinicalRegisters: 'மருத்துவம் & பதிவேடுகள்',
+    navStockAudits: 'இருப்பு & தணிக்கை',
+    navFaultsInbox: 'அவசரம் & அறிவிப்புகள்',
     navNotifications: 'அறிவிப்புப் பெட்டி',
     navDailyClinical: 'தினசரி மருத்துவப் பணி (HC-01–04)',
     navFiveRegisters: 'ஐந்து அதிகாரப்பூர்வ பதிவேடுகள்',

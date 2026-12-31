@@ -96,7 +96,7 @@ export const DateInputTrigger: React.FC<DateInputTriggerProps> = ({
               </Pressable>
             </View>
 
-            <View className="flex-row items-center justify-between bg-[#FAF7F8] border border-brand-border rounded-xl p-2">
+            <View className="flex-row items-center justify-between bg-[#f8fafc] border border-brand-border rounded-xl p-2">
               <Pressable
                 onPress={() => setDraft((d) => addDaysToISO(d, -1))}
                 className="w-9 h-9 rounded-lg bg-white border border-brand-border items-center justify-center"

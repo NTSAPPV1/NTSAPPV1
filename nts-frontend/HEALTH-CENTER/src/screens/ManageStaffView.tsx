@@ -78,7 +78,7 @@ export const ManageStaffView: React.FC<ManageStaffViewProps> = ({ onBackToOvervi
             />
           </View>
 
-          <View className="flex-row items-center bg-[#F4EFF1] p-1 rounded-full border border-brand-border">
+          <View className="flex-row items-center bg-[#f1f5f9] p-1 rounded-full border border-brand-border">
             <Pressable
               onPress={() => setFilter('all')}
               className={`px-3.5 py-2 rounded-full ${filter === 'all' ? 'bg-brand' : ''}`}

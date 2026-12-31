@@ -25,6 +25,9 @@ export interface TranslationStrings {
   navGroupSchedulesBilling: string;
   navGroupCampus: string;
   navOverview: string;
+  navOperationsShifts: string;
+  navMaintenanceSystems: string;
+  navFaultsInbox: string;
   navNotifications: string;
   navDailyChecks: string;
   navDailyRoutine: string;
@@ -300,6 +303,9 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
     navGroupSchedulesBilling: 'Shifts, Maintenance & EB',
     navGroupCampus: 'Campus Register',
     navOverview: 'Overview',
+    navOperationsShifts: 'Checks & Shifts',
+    navMaintenanceSystems: 'Maintenance & EB',
+    navFaultsInbox: 'Faults & Inbox',
     navNotifications: 'Notification Inbox',
     navDailyChecks: 'Shift Checks (EH-01–04)',
     navDailyRoutine: 'Daily Routine (EH-05–12)',
@@ -577,6 +583,9 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
     navGroupSchedulesBilling: 'ஷிப்ட், பராமரிப்பு & மின் கட்டணம்',
     navGroupCampus: 'வளாகப் பதிவேடு',
     navOverview: 'முகப்பு (Overview)',
+    navOperationsShifts: 'சோதனைகள் & ஷிப்ட்',
+    navMaintenanceSystems: 'பராமரிப்பு & மின் கட்டணம்',
+    navFaultsInbox: 'கோளாறு & அறிவிப்புகள்',
     navNotifications: 'அறிவிப்புப் பெட்டி',
     navDailyChecks: 'ஷிப்ட் சோதனைகள் (EH-01–04)',
     navDailyRoutine: 'தினசரி பணிகள் (EH-05–12)',

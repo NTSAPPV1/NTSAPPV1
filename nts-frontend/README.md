@@ -11,6 +11,7 @@ All frontend applications for the **Velammal Engineering College — NTS Digital
 | `.` (`nts-frontend/`) | Main College & NTS Login Portal | React 19 + Vite + TypeScript | `npm run dev`, `npm run build`, `npm run preview` |
 | `ELECTRICAL/` | Electrical & HVAC Domain Head Portal | Expo 54 + RN Web + NativeWind + DM Sans | `npm run web`, `npm run typecheck`, `npm run build:web` |
 | `HEALTH-CENTER/` | College Health Centre Domain Head Portal | Expo 54 + RN Web + NativeWind + DM Sans | `npm run web`, `npm run typecheck`, `npm run build:web` |
+| `HOSTEL/` | VEC Hostel Wardens Domain Head Portal | Expo 54 + RN Web + NativeWind + DM Sans | `npm run web`, `npm run typecheck`, `npm run build:web` |
 | `HOUSE-KEEPING/` | House Keeping Domain Head Portal | Expo 54 + RN Web + NativeWind | `npm run web`, `npm run typecheck`, `npm run build:web` |
 | `admin-portal/frontend/` | Admin Portal App | Expo 58 + RN Web + NativeWind | `npm run start`, `npm run web` |
 | `admin-portal/*.html` | Standalone Role Tracker HTML Pages | Static HTML | Open directly in browser |
@@ -59,6 +60,14 @@ cd nts-frontend/HEALTH-CENTER
 npm install
 npm run build:web
 npx serve -s dist -l 4174
+```
+
+```bash
+# Build & serve Hostel Wardens on http://localhost:4176
+cd nts-frontend/HOSTEL
+npm install
+npm run build:web
+npx serve -s dist -l 4176
 ```
 
 *(Notice `-s` enables Single-Page App fallback routing so client routes like `/notifications`, `/faults-escalations`, and `/staff/EH-501` work on page reload.)*

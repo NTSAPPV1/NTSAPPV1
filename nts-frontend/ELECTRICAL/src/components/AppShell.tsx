@@ -43,7 +43,10 @@ import { RaiseTicketModal } from './modals/RaiseTicketModal';
 interface AppShellProps {
   activeRoute: RootScreenName;
   pageSubtitle?: string;
-  onNavigate: (route: RootScreenName) => void;
+  onNavigate: (
+    route: RootScreenName,
+    params?: { tab?: 'inbox' | 'tickets' | 'outgoing' | 'rules' }
+  ) => void;
   showBackToOverview?: boolean;
   backLabel?: string;
   centerDesktopNav?: React.ReactNode;
@@ -56,13 +59,7 @@ const ICON_MAP = {
   'layout-dashboard': LayoutDashboard,
   bell: Bell,
   'shield-check': ShieldCheck,
-  'clipboard-list': ClipboardList,
-  'alert-triangle': AlertTriangle,
-  repeat: Repeat,
-  'arrow-left-right': ArrowLeftRight,
   'calendar-check': CalendarCheck,
-  receipt: Receipt,
-  cpu: Cpu,
 };
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -124,10 +121,13 @@ export const AppShell: React.FC<AppShellProps> = ({
     ]).start(() => setDrawerOpen(false));
   };
 
-  const handleNav = (route: RootScreenName) => {
+  const handleNav = (
+    route: RootScreenName,
+    params?: { tab?: 'inbox' | 'tickets' | 'outgoing' | 'rules' }
+  ) => {
     setDrawerOpen(false);
     setProfileOpen(false);
-    onNavigate(route);
+    onNavigate(route, params);
   };
 
   const handleExportPDF = async () => {
@@ -143,50 +143,26 @@ export const AppShell: React.FC<AppShellProps> = ({
     await resetDemoData();
   };
 
-  const effectiveActive: RootScreenName =
-    activeRoute === 'ManageStaff' ? 'Overview' : activeRoute;
+  const effectiveActive: RootScreenName = activeRoute;
 
   const getNavLabel = (route: RootScreenName): string => {
     switch (route) {
       case 'Overview':
         return t.navOverview;
-      case 'Notifications':
-        return t.navNotifications;
-      case 'DailyChecks':
-        return t.navDailyChecks;
-      case 'DailyRoutine':
-        return t.navDailyRoutine;
-      case 'FaultsEscalations':
-        return t.navFaultsEscalations;
-      case 'ShiftsRotation':
-        return t.navShiftsRotation;
-      case 'ShiftHandover':
-        return t.navShiftHandover;
-      case 'MaintenanceBilling':
-        return t.navMaintenance;
-      case 'ElectricityBilling':
-        return t.navElectricityBilling;
-      case 'CampusAssets':
-        return t.navCampusAssets;
+      case 'OperationsShifts':
+        return t.navOperationsShifts;
+      case 'MaintenanceSystems':
+        return t.navMaintenanceSystems;
+      case 'FaultsInbox':
+        return t.navFaultsInbox;
       default:
         return route;
     }
   };
 
-  const getGroupTitle = (group: string): string => {
-    switch (group) {
-      case 'Operations':
-        return t.navGroupOperations;
-      case 'Daily Duties':
-        return t.navGroupDailyDuties;
-      case 'Schedules & Billing':
-        return t.navGroupSchedulesBilling;
-      default:
-        return t.navGroupCampus;
-    }
-  };
+  const getGroupTitle = (_group: string): string => t.workspace;
 
-  const navGroups = ['Operations', 'Daily Duties', 'Schedules & Billing', 'Campus'] as const;
+  const navGroups = ['Workspace'] as const;
 
   const renderSidebarNavList = () => (
     <View className="flex-1 p-3.5 gap-3">
@@ -194,7 +170,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         const groupItems = NAV_ITEMS.filter((item) => item.group === group);
         return (
           <View key={group} className="gap-1">
-            <Text className="px-3 pt-1 pb-1 text-xs font-bold uppercase tracking-wider text-[#95848A]">
+            <Text className="px-3 pt-1 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
               {getGroupTitle(group)}
             </Text>
             {groupItems.map((item) => {
@@ -204,31 +180,31 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <Pressable
                   key={item.route}
                   onPress={() => handleNav(item.route)}
-                  className={`w-full flex-row items-center justify-between px-3.5 py-3 rounded-xl border ${
+                  className={`w-full flex-row items-center justify-between px-3 py-2.5 rounded-xl border ${
                     active
-                      ? 'bg-brand-soft border-brand-roseborder'
+                      ? 'bg-maroon-soft border-maroon-border'
                       : 'bg-transparent border-transparent'
                   }`}
                 >
-                  <View className="flex-row items-center gap-3 flex-1 min-w-0">
-                    <Icon size={19} color={active ? COLORS.brand : '#75656B'} />
+                  <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
+                    <Icon size={18} color={active ? '#7b0323' : '#64748b'} />
                     <Text
-                      className={`text-sm sm:text-base flex-1 ${
-                        active ? 'font-bold text-brand' : 'font-semibold text-[#4F4247]'
+                      className={`text-sm flex-1 ${
+                        active ? 'font-bold text-maroon' : 'font-semibold text-slate-700'
                       }`}
                       numberOfLines={1}
                     >
                       {getNavLabel(item.route)}
                     </Text>
                   </View>
-                  {item.route === 'Notifications' && kpis.unreadNotifications > 0 ? (
-                    <View className="px-2 py-0.5 rounded-full bg-brand shrink-0">
-                      <Text className="text-[11px] font-extrabold text-white">
+                  {item.route === 'FaultsInbox' && kpis.unreadNotifications > 0 ? (
+                    <View className="px-2 py-0.5 rounded-full bg-maroon shrink-0">
+                      <Text className="text-[11px] font-bold text-white">
                         {kpis.unreadNotifications}
                       </Text>
                     </View>
                   ) : active ? (
-                    <View className="w-2 h-2 rounded-full bg-brand shrink-0" />
+                    <View className="w-2 h-2 rounded-full bg-maroon shrink-0" />
                   ) : null}
                 </Pressable>
               );
@@ -239,29 +215,29 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Quick Live Metrics Card in Persistent Desktop Sidebar */}
       {showPersistentSidebar ? (
-        <View className="mt-1 p-3.5 rounded-2xl bg-[#FAF7F8] border border-brand-border gap-2">
-          <Text className="text-[10px] font-bold uppercase tracking-wider text-[#95848A]">
+        <View className="mt-1 p-3.5 rounded-xl bg-slate-50 border border-slate-200 gap-2">
+          <Text className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             {t.liveSnapshot}
           </Text>
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs text-muted">{t.tasksDone}</Text>
-            <Text className="text-xs font-extrabold text-brand">
+            <Text className="text-xs text-slate-500">{t.tasksDone}</Text>
+            <Text className="text-xs font-extrabold text-maroon">
               {kpis.completed}/{kpis.totalTasks} ({kpis.pct}%)
             </Text>
           </View>
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs text-muted">{t.activeStaff}</Text>
-            <Text className="text-xs font-extrabold text-ink">
+            <Text className="text-xs text-slate-500">{t.activeStaff}</Text>
+            <Text className="text-xs font-extrabold text-slate-900">
               {kpis.present}/{kpis.activeStaffCount}
             </Text>
           </View>
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs text-muted">{t.openFaults}</Text>
-            <Text className="text-xs font-extrabold text-amber-700">{kpis.openFaults}</Text>
+            <Text className="text-xs text-slate-500">{t.openFaults}</Text>
+            <Text className="text-xs font-extrabold text-brandAmber">{kpis.openFaults}</Text>
           </View>
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs text-muted">{t.awaitingVerify}</Text>
-            <Text className="text-xs font-extrabold text-brand">{kpis.awaiting}</Text>
+            <Text className="text-xs text-slate-500">{t.awaitingVerify}</Text>
+            <Text className="text-xs font-extrabold text-maroon">{kpis.awaiting}</Text>
           </View>
         </View>
       ) : null}
@@ -270,7 +246,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   return (
     <View
-      className="flex-1 flex-row"
+      className="flex-1 flex-col"
       style={
         Platform.OS === 'web' && raiseTicketOpen
           ? ({
@@ -281,16 +257,24 @@ export const AppShell: React.FC<AppShellProps> = ({
           : { backgroundColor }
       }
     >
+      {/* Top 3px Admin Maroon Accent Bar */}
+      <View className="h-[3px] w-full bg-maroon" />
+
+      <View className="flex-1 flex-row min-h-0">
       {/* ==================== DESKTOP PERSISTENT SIDEBAR (>=1280px) ==================== */}
       {showPersistentSidebar ? (
-        <View className="w-[260px] bg-white border-r border-brand-border flex-col shrink-0">
-          <View className="h-16 px-5 border-b border-brand-border flex-row items-center gap-2.5">
-            <View className="w-9 h-9 rounded-full bg-brand items-center justify-center shrink-0">
+        <View className="w-[272px] bg-white border-r border-slate-200 flex-col shrink-0">
+          <View className="h-16 px-4 border-b border-slate-200 flex-row items-center gap-2.5">
+            <View className="w-9 h-9 rounded-xl bg-maroon items-center justify-center shrink-0">
               <Zap size={17} color="#FFFFFF" />
             </View>
-            <View>
-              <Text className="font-extrabold text-sm text-ink leading-tight">{t.domainHead}</Text>
-              <Text className="text-[11px] text-[#75656B]">{t.electricalHvac}</Text>
+            <View className="flex-1 min-w-0">
+              <Text className="font-extrabold text-[15px] text-slate-900 leading-tight" numberOfLines={1}>
+                {t.domainHead}
+              </Text>
+              <Text className="text-[11px] font-medium text-slate-500" numberOfLines={1}>
+                {t.electricalHvac}
+              </Text>
             </View>
           </View>
 
@@ -298,8 +282,8 @@ export const AppShell: React.FC<AppShellProps> = ({
             {renderSidebarNavList()}
           </ScrollView>
 
-          <View className="p-4 border-t border-brand-border bg-[#FAF9FA]">
-            <Text className="text-[11px] font-medium text-[#75656B] leading-4">
+          <View className="p-4 border-t border-slate-200 bg-slate-50">
+            <Text className="text-[11px] font-medium text-slate-500 leading-4">
               {t.footerMeta}
             </Text>
           </View>
@@ -308,43 +292,30 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* ==================== MAIN SHELL COLUMN ==================== */}
       <View className="flex-1 min-w-0">
-        {/* Sticky Glass Top Navbar */}
-        <View
-          className="h-16 border-b border-brand-border px-4 md:px-6 lg:px-8 flex-row items-center justify-between gap-3 z-30"
-          style={
-            Platform.select({
-              web: {
-                backgroundColor: 'rgba(255, 255, 255, 0.90)',
-                backdropFilter: 'blur(14px)',
-              },
-              default: {
-                backgroundColor: '#FFFFFF',
-              },
-            }) as never
-          }
-        >
-          {/* Left: Hamburger + Brand */}
-          <View className="flex-row items-center gap-2.5 shrink min-w-0">
+        {/* Clean Admin Top Navbar */}
+        <View className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex-row items-center justify-between gap-3 z-30">
+          {/* Left: Bordered Hamburger + Title */}
+          <View className="flex-row items-center gap-3 shrink min-w-0">
             {!showPersistentSidebar ? (
               <Pressable
                 onPress={() => setDrawerOpen(true)}
                 accessibilityLabel="Open navigation menu"
-                className="w-9 h-9 rounded-xl bg-brand items-center justify-center shrink-0"
+                className="w-10 h-10 rounded-lg border border-slate-200 bg-white items-center justify-center shrink-0"
               >
-                <Menu size={19} color="#FFFFFF" />
+                <Menu size={20} color="#0f172a" />
               </Pressable>
             ) : null}
 
             <Pressable onPress={() => handleNav('Overview')} className="shrink min-w-0">
               <Text
-                className="text-base sm:text-lg font-extrabold text-ink leading-tight"
+                className="text-[17px] font-bold text-slate-900 leading-tight"
                 numberOfLines={1}
               >
                 {t.electricalHead}
               </Text>
               {pageSubtitle && !isMobile ? (
                 <Text
-                  className="text-[10px] font-semibold text-muted uppercase tracking-wider"
+                  className="text-[11px] font-medium text-slate-500"
                   numberOfLines={1}
                 >
                   {pageSubtitle}
@@ -358,39 +329,39 @@ export const AppShell: React.FC<AppShellProps> = ({
             <View className="shrink min-w-0">{centerDesktopNav}</View>
           ) : null}
 
-          {/* Right: Raise Ticket + Notification Bell + Language Switcher + Back Button + Profile Avatar */}
+          {/* Right: Raise Ticket + Notification Bell + Language Switcher + Export PDF Pill + Back + Avatar */}
           <View className="flex-row items-center gap-1.5 sm:gap-2 shrink-0">
             <Pressable
               onPress={() => setRaiseTicketOpen(true)}
               accessibilityLabel="Raise Ticket"
-              className={`rounded-full bg-brand items-center justify-center shrink-0 active:opacity-90 ${
-                isMobile ? 'h-9 px-3' : 'h-10 px-5'
+              className={`rounded-full bg-maroon items-center justify-center shrink-0 active:opacity-90 ${
+                isMobile ? 'h-9 px-3' : 'h-9 px-4'
               }`}
             >
-              <Text className={`font-bold text-white ${isMobile ? 'text-xs' : 'text-sm'}`}>
+              <Text className={`font-bold text-white ${isMobile ? 'text-xs' : 'text-xs'}`}>
                 {isMobile ? 'Ticket' : 'Raise Ticket'}
               </Text>
             </Pressable>
 
             <Pressable
-              onPress={() => handleNav('Notifications')}
+              onPress={() => handleNav('FaultsInbox', { tab: 'inbox' })}
               accessibilityLabel="Notification Inbox"
-              className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border items-center justify-center shrink-0 ${
-                effectiveActive === 'Notifications'
-                  ? 'bg-brand-soft border-brand-roseborder'
-                  : 'bg-white border-brand-border'
+              className={`relative w-9 h-9 rounded-lg border items-center justify-center shrink-0 ${
+                effectiveActive === 'FaultsInbox'
+                  ? 'bg-maroon-soft border-maroon-border'
+                  : 'bg-white border-slate-200'
               }`}
             >
               <Bell
-                size={18}
-                color={effectiveActive === 'Notifications' ? COLORS.brand : COLORS.ink}
+                size={17}
+                color={effectiveActive === 'FaultsInbox' ? '#7b0323' : '#0f172a'}
               />
               {kpis.unreadNotifications > 0 ? (
                 <View
                   style={{ position: 'absolute', top: -5, right: -5 }}
-                  className="min-w-[18px] h-[18px] px-1 rounded-full bg-brand border border-white items-center justify-center"
+                  className="min-w-[18px] h-[18px] px-1 rounded-full bg-maroon border border-white items-center justify-center"
                 >
-                  <Text className="text-[10px] font-extrabold text-white leading-none">
+                  <Text className="text-[10px] font-bold text-white leading-none">
                     {kpis.unreadNotifications > 9 ? '9+' : kpis.unreadNotifications}
                   </Text>
                 </View>
@@ -399,14 +370,25 @@ export const AppShell: React.FC<AppShellProps> = ({
 
             <LanguageSelector compact={isMobile} />
 
+            {!isMobile ? (
+              <Pressable
+                onPress={handleExportPDF}
+                className="px-3 h-9 rounded-full bg-maroon-soft border border-maroon-border flex-row items-center gap-1.5"
+                accessibilityLabel={t.exportPdf}
+              >
+                <FileText size={14} color="#7b0323" />
+                <Text className="text-xs font-bold text-maroon">{t.exportPdf}</Text>
+              </Pressable>
+            ) : null}
+
             {showBackToOverview ? (
               <Pressable
                 onPress={() => handleNav('Overview')}
-                className="h-9 px-3 rounded-xl bg-white border border-brand-border flex-row items-center gap-1.5"
+                className="h-9 px-3 rounded-lg bg-white border border-slate-200 flex-row items-center gap-1.5"
               >
-                <ArrowLeft size={14} color={COLORS.ink} />
+                <ArrowLeft size={14} color="#7b0323" />
                 {!isMobile ? (
-                  <Text className="text-xs font-bold text-ink">{t.backToOverview}</Text>
+                  <Text className="text-xs font-semibold text-maroon">{t.backToOverview}</Text>
                 ) : null}
               </Pressable>
             ) : null}
@@ -416,15 +398,16 @@ export const AppShell: React.FC<AppShellProps> = ({
                 if (enableProfilePopover) setProfileOpen((v) => !v);
               }}
               accessibilityLabel="Account and tools menu"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand items-center justify-center shrink-0"
+              className="w-9 h-9 rounded-full bg-maroon items-center justify-center shrink-0"
             >
-              <Text className="text-white text-xs font-extrabold tracking-wider">RM</Text>
+              <Text className="text-white text-xs font-bold tracking-wider">RM</Text>
             </Pressable>
           </View>
         </View>
 
         {/* Scrollable Screen Body */}
         <View className="flex-1 min-w-0">{children}</View>
+      </View>
       </View>
 
       {/* ==================== SLIDE-OVER DRAWER MODAL ==================== */}
@@ -496,7 +479,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <Pressable
                     onPress={closeDrawer}
                     accessibilityLabel="Close navigation menu"
-                    className="p-2 rounded-full bg-[#FAF9FA]"
+                    className="p-2 rounded-full bg-[#f6f7fa]"
                   >
                     <X size={18} color="#75656B" />
                   </Pressable>
@@ -511,7 +494,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
                 <View
                   className="p-4 border-t border-brand-border"
-                  style={{ backgroundColor: '#FAF9FA' }}
+                  style={{ backgroundColor: '#f6f7fa' }}
                 >
                   <Text className="text-[11px] font-medium text-[#75656B] leading-4">
                     {t.footerMeta}

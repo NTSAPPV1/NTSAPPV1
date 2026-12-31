@@ -115,7 +115,7 @@ export const ManageStaffView: React.FC<ManageStaffViewProps> = ({ onBackToOvervi
             />
           </View>
 
-          <View className="flex-row items-center bg-[#F4EFF1] p-1 rounded-full border border-brand-border">
+          <View className="flex-row items-center bg-[#f1f5f9] p-1 rounded-full border border-brand-border">
             <Pressable
               onPress={() => setFilter('all')}
               className={`px-3.5 py-2 rounded-full ${
@@ -167,7 +167,7 @@ export const ManageStaffView: React.FC<ManageStaffViewProps> = ({ onBackToOvervi
           </View>
         ) : isDesktop ? (
           <View>
-            <View className="flex-row items-center border-b border-slate-100 bg-[#FAF7F8] py-3.5 px-6">
+            <View className="flex-row items-center border-b border-slate-100 bg-[#f8fafc] py-3.5 px-6">
               <Text className="flex-[40] text-xs font-bold text-muted uppercase tracking-wider">
                 {t.staffDesignationCol}
               </Text>
