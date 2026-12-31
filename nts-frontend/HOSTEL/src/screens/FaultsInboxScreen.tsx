@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Bell, Check, CheckCheck, Plus, Send } from 'lucide-react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Bell, Check, CheckCheck, Send } from 'lucide-react-native';
 import { COMPLAINT_ROUTES } from '../constants/hostel';
 import { useApp } from '../context/AppContext';
 import { useResponsive } from '../hooks/useResponsive';
@@ -128,24 +128,14 @@ export const FaultsInboxScreen: React.FC<FaultsInboxScreenProps> = ({
                   </Button>
                 </>
               ) : (
-                <>
-                  <Button
-                    size="sm"
-                    variant="brand"
-                    leftIcon={<Send size={14} color="#FFFFFF" />}
-                    onPress={() => setTicketModal({ open: true, out: true })}
-                  >
-                    {t.raiseToDept}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    leftIcon={<Plus size={14} color="#334155" />}
-                    onPress={() => setTicketModal({ open: true, out: false })}
-                  >
-                    {t.logCase}
-                  </Button>
-                </>
+                <Button
+                  size="sm"
+                  variant="brand"
+                  leftIcon={<Send size={14} color="#FFFFFF" />}
+                  onPress={() => setTicketModal({ open: true, out: true })}
+                >
+                  {t.raiseToDept}
+                </Button>
               )}
             </View>
           </View>
@@ -400,14 +390,26 @@ export const FaultsInboxScreen: React.FC<FaultsInboxScreenProps> = ({
                         <Text className="text-xs text-slate-500">
                           {[
                             tk.date,
-                            tk.time,
                             tk.from ? `From: ${tk.from}` : '',
+                            tk.to ? `To: ${tk.to}` : '',
+                            tk.block ? `Block: ${tk.block}` : '',
+                            tk.floor || '',
+                            tk.room ? `Room ${tk.room}` : '',
                             tk.by ? `Reported by: ${tk.by}` : '',
+                            tk.time || '',
                           ]
                             .filter(Boolean)
                             .join(' · ')}
                         </Text>
                       </View>
+
+                      {tk.image ? (
+                        <Image
+                          source={{ uri: tk.image }}
+                          resizeMode="cover"
+                          className="w-full max-w-xs h-40 rounded-xl border border-slate-200"
+                        />
+                      ) : null}
 
                       <View className="rounded-xl bg-slate-50 border border-slate-200 p-3 gap-2.5">
                         <View className="flex-row items-center justify-between">

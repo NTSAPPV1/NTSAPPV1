@@ -95,9 +95,14 @@ interface AppContextValue {
     title: string;
     details: string;
     from: string;
-    by: string;
-    time: string;
-    priority: 'Normal' | 'Urgent';
+    to?: string;
+    by?: string;
+    block?: string;
+    floor?: string;
+    room?: string;
+    image?: string;
+    time?: string;
+    priority?: 'Normal' | 'Urgent';
     out: boolean;
   }) => void;
   assignTicketWarden: (ticketId: number, staffName: string) => void;
@@ -491,12 +496,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       title: string;
       details: string;
       from: string;
-      by: string;
-      time: string;
-      priority: 'Normal' | 'Urgent';
+      to?: string;
+      by?: string;
+      block?: string;
+      floor?: string;
+      room?: string;
+      image?: string;
+      time?: string;
+      priority?: 'Normal' | 'Urgent';
       out: boolean;
     }) => {
-      const category = routeCategoryFor(payload.title, payload.by);
+      const category = routeCategoryFor(
+        `${payload.title} ${payload.details}`,
+        payload.to || payload.by || ''
+      );
       let nextId = 1;
       updateState((prev) => {
         nextId = prev.tickets.length
@@ -511,9 +524,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               details: payload.details.trim(),
               category,
               from: payload.from,
+              to: payload.to,
               by: payload.by,
-              time: payload.time,
-              priority: payload.priority,
+              block: payload.block?.trim() || undefined,
+              floor: payload.floor?.trim() || undefined,
+              room: payload.room?.trim() || undefined,
+              image: payload.image || undefined,
+              time: payload.time || undefined,
+              priority: payload.priority || 'Normal',
               open: true,
               out: payload.out,
               staff: '',
@@ -523,7 +541,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           ],
         };
       });
-      showToast(`Ticket #${nextId} logged (${category}).`, { tone: 'success' });
+      showToast(`Ticket #${nextId} raised (${category}).`, { tone: 'success' });
     },
     [showToast, updateState]
   );

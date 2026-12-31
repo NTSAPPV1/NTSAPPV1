@@ -72,8 +72,13 @@ export interface HostelTicket {
   details: string;
   category: RouteSituation;
   from: string;
-  by: string;
-  time: string;
+  to?: string;
+  by?: string;
+  block?: string;
+  floor?: string;
+  room?: string;
+  image?: string;
+  time?: string;
   priority: 'Normal' | 'Urgent';
   open: boolean;
   out: boolean;

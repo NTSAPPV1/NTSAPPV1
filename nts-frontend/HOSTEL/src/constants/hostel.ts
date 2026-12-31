@@ -103,6 +103,7 @@ export const SAMPLE_DEPT_ALERTS: Array<[string, string, string]> = [
 ];
 
 export const TICKET_FROM_OPTIONS = [
+  'Hostel',
   'Boys Hostel - 1st Year',
   'Boys Hostel - 2nd Year',
   'Boys Hostel - 3rd Year',
@@ -115,6 +116,24 @@ export const TICKET_FROM_OPTIONS = [
   'House Keeping',
   'Security',
   'Mess Manager',
+] as const;
+
+export const TICKET_TO_OPTIONS = [
+  'Health Centre',
+  'Electrician',
+  'House Keeping',
+  'Security',
+  'Mess Manager',
+  'Hostel Warden',
+] as const;
+
+export const FLOOR_OPTIONS = [
+  '1st Floor',
+  '2nd Floor',
+  '3rd Floor',
+  '4th Floor',
+  '5th Floor',
+  '6th Floor',
 ] as const;
 
 export const REPORTED_BY_OPTIONS = [
@@ -175,12 +194,9 @@ export const NAV_ITEMS: Array<{
   },
 ];
 
-export function routeCategoryFor(text: string, reportedBy: string): RouteSituation {
+export function routeCategoryFor(text: string, targetDept: string): RouteSituation {
   if (/water|electric|fan|light|power/i.test(text)) {
     return 'Electrical or maintenance fault';
-  }
-  if (/fever|student|gate|discipline/i.test(text)) {
-    return 'Student issue';
   }
   if (/clean|housekeep|washroom/i.test(text)) {
     return 'Cleaning issue';
@@ -188,7 +204,8 @@ export function routeCategoryFor(text: string, reportedBy: string): RouteSituati
   if (/mess|food|meal|plate/i.test(text)) {
     return 'Mess concern';
   }
-  if (reportedBy === 'Electrician') return 'Electrical or maintenance fault';
-  if (reportedBy === 'House Keeping') return 'Cleaning issue';
+  if (targetDept === 'Electrician') return 'Electrical or maintenance fault';
+  if (targetDept === 'House Keeping') return 'Cleaning issue';
+  if (targetDept === 'Mess Manager') return 'Mess concern';
   return 'Student issue';
 }

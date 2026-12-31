@@ -32,6 +32,7 @@ import type { RootScreenName } from '../types';
 import { exportReportAsPDF } from '../utils/pdfExport';
 import { LanguageSelector } from './LanguageSelector';
 import { EditProfileModal } from './modals/EditProfileModal';
+import { HostelTicketModal } from './modals/HostelTicketModal';
 
 interface AppShellProps {
   activeRoute: RootScreenName;
@@ -66,6 +67,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [quickTicketOpen, setQuickTicketOpen] = useState(false);
 
   const slideAnim = useRef(new Animated.Value(-290)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -145,6 +147,14 @@ export const AppShell: React.FC<AppShellProps> = ({
         {NAV_ITEMS.map((item) => {
           const active = activeRoute === item.route;
           const Icon = ICON_MAP[item.icon];
+          const badgeCount =
+            item.route === 'Overview'
+              ? kpis.activeWardens
+              : item.route === 'UnassignedHandover'
+                ? 1
+                : item.route === 'ManageStaff'
+                  ? state.wardens.length
+                  : kpis.openTickets;
           return (
             <Pressable
               key={item.route}
@@ -166,15 +176,19 @@ export const AppShell: React.FC<AppShellProps> = ({
                   {getNavLabel(item.route)}
                 </Text>
               </View>
-              {item.route === 'FaultsInbox' && kpis.unreadNotifications > 0 ? (
-                <View className="px-2 py-0.5 rounded-full bg-maroon shrink-0">
-                  <Text className="text-[11px] font-bold text-white">
-                    {kpis.unreadNotifications}
-                  </Text>
-                </View>
-              ) : active ? (
-                <View className="w-2 h-2 rounded-full bg-maroon shrink-0" />
-              ) : null}
+              <View
+                className={`px-2.5 py-0.5 rounded-full shrink-0 ${
+                  active ? 'bg-maroon' : 'bg-slate-100'
+                }`}
+              >
+                <Text
+                  className={`text-[11px] font-bold ${
+                    active ? 'text-white' : 'text-slate-600'
+                  }`}
+                >
+                  {badgeCount}
+                </Text>
+              </View>
             </Pressable>
           );
         })}
@@ -293,6 +307,14 @@ export const AppShell: React.FC<AppShellProps> = ({
           </View>
 
           <View className="flex-row items-center gap-2 shrink-0">
+            <Pressable
+              onPress={() => setQuickTicketOpen(true)}
+              accessibilityLabel="Raise Ticket"
+              className="h-9 px-3 sm:px-3.5 rounded-xl bg-maroon items-center justify-center shrink-0"
+            >
+              <Text className="text-xs font-bold text-white">Raise Ticket</Text>
+            </Pressable>
+
             <Pressable
               onPress={() => handleNav('FaultsInbox', { tab: 'inbox' })}
               accessibilityLabel="Notification Inbox"
@@ -510,6 +532,11 @@ export const AppShell: React.FC<AppShellProps> = ({
       ) : null}
 
       <EditProfileModal visible={editProfileOpen} onClose={() => setEditProfileOpen(false)} />
+      <HostelTicketModal
+        visible={quickTicketOpen}
+        defaultOut
+        onClose={() => setQuickTicketOpen(false)}
+      />
     </View>
   );
 };
