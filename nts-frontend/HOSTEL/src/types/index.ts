@@ -108,14 +108,42 @@ export type RootScreenName =
   | 'Overview'
   | 'UnassignedHandover'
   | 'ManageStaff'
-  | 'FaultsInbox';
+  | 'FaultsInbox'
+  | 'WardenNts';
 
 export type RootStackParamList = {
   Overview: undefined;
   UnassignedHandover: undefined;
   ManageStaff: undefined;
   FaultsInbox: { tab?: 'inbox' | 'tickets' | 'rules' } | undefined;
+  WardenNts: { wardenName?: string } | undefined;
 };
+
+export type NtsTaskType = 'Normal' | 'Emergency' | 'Notification';
+export type NtsTaskStatus = 'Pending' | 'Submitted' | 'Verified' | 'Read';
+
+export interface NtsTaskItem {
+  id: number;
+  to: string;
+  type: NtsTaskType;
+  title: string;
+  details: string;
+  status: NtsTaskStatus;
+  time: string;
+}
+
+export interface NtsScheduleStaff {
+  name: string;
+  duty: string;
+  hostel: string;
+  year: string;
+  attendance: string;
+}
+
+export interface NtsScheduleData {
+  period: string;
+  staff: NtsScheduleStaff[];
+}
 
 export interface ToastMessage {
   id: string;

@@ -21,6 +21,7 @@ import {
   Pencil,
   Phone,
   RotateCcw,
+  UserCheck,
   Users,
   X,
 } from 'lucide-react-native';
@@ -51,6 +52,7 @@ const ICON_MAP = {
   'clipboard-list': ClipboardList,
   users: Users,
   bell: Bell,
+  'user-check': UserCheck,
 };
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -133,6 +135,8 @@ export const AppShell: React.FC<AppShellProps> = ({
         return t.navManageStaff;
       case 'FaultsInbox':
         return t.navFaultsInbox;
+      case 'WardenNts':
+        return 'Warden NTS Portal';
       default:
         return route;
     }
@@ -154,7 +158,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                 ? 1
                 : item.route === 'ManageStaff'
                   ? state.wardens.length
-                  : kpis.openTickets;
+                  : item.route === 'WardenNts'
+                    ? kpis.activeWardens
+                    : kpis.openTickets;
           return (
             <Pressable
               key={item.route}

@@ -166,7 +166,7 @@ export const NAV_ITEMS: Array<{
   route: RootScreenName;
   label: string;
   group: 'Workspace';
-  icon: 'layout-dashboard' | 'clipboard-list' | 'users' | 'bell';
+  icon: 'layout-dashboard' | 'clipboard-list' | 'users' | 'bell' | 'user-check';
 }> = [
   {
     route: 'Overview',
@@ -192,7 +192,37 @@ export const NAV_ITEMS: Array<{
     group: 'Workspace',
     icon: 'bell',
   },
+  {
+    route: 'WardenNts',
+    label: 'Warden NTS Portal',
+    group: 'Workspace',
+    icon: 'user-check',
+  },
 ];
+
+export const NTS_TASKS_STORAGE_KEY = 'vec_nts_tasks';
+export const NTS_SEEDED_STORAGE_KEY = 'vec_nts_seeded';
+export const NTS_SCHEDULE_STORAGE_KEY = 'vec_nts_schedule';
+
+export const NTS_WARDEN_NAMES = [
+  'Akila P V',
+  'Arasimaniyamai',
+  'Krishnaperumal C',
+  'Mathivanan M',
+  'Menaga T',
+  'Muruganandam S',
+  'Tejendra Bahadur Shahi S',
+] as const;
+
+export const NTS_DEFAULT_WORK = [
+  'Student monitoring',
+  'Hostel attendance',
+  'Hostel discipline',
+  'Student concerns',
+  'Maintenance (GM)',
+  'Housekeeping coordination',
+  'Security coordination',
+] as const;
 
 export function routeCategoryFor(text: string, targetDept: string): RouteSituation {
   if (/water|electric|fan|light|power/i.test(text)) {
