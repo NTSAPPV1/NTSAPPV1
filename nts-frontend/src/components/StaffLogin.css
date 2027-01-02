@@ -1,0 +1,435 @@
+.vec-staff-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.vec-staff-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.vec-staff-scrim {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0.38) 100%
+  );
+  backdrop-filter: blur(6px);
+}
+
+.vec-staff-back,
+.vec-staff-close {
+  position: fixed;
+  top: 16px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(15, 23, 42, 0.42);
+  color: var(--color-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  transition: background-color 0.2s ease;
+}
+
+.vec-staff-back {
+  left: 18px;
+}
+
+.vec-staff-back svg {
+  width: 20px;
+  height: 20px;
+}
+
+.vec-staff-close {
+  right: 18px;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.vec-staff-back:hover,
+.vec-staff-close:hover {
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.vec-staff-panel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 410px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.vec-staff-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-white);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.vec-staff-role-card {
+  padding: 24px 24px 28px;
+}
+
+.vec-staff-role-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.vec-staff-role-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: rgba(244, 114, 182, 0.18);
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 4px rgba(251, 207, 232, 0.35);
+  margin-bottom: 8px;
+}
+
+.vec-staff-role-badge-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #980f3e 0%, #6d072a 100%);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
+}
+
+.vec-staff-role-badge-inner svg {
+  width: 24px;
+  height: 24px;
+}
+
+.vec-staff-role-title {
+  margin: 0 0 4px;
+  text-align: center;
+  font-family: var(--font-tagline);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #0f172a;
+}
+
+.vec-staff-role-subtitle {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: #334155;
+  line-height: 1.4;
+}
+
+.vec-staff-role-divider {
+  width: 100%;
+  max-width: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.vec-staff-role-divider-line {
+  flex: 1;
+  height: 1.5px;
+}
+
+.vec-staff-role-divider-line--left {
+  background: linear-gradient(90deg, rgba(126, 13, 51, 0) 0%, #830c35 100%);
+}
+
+.vec-staff-role-divider-line--right {
+  background: linear-gradient(90deg, #830c35 0%, rgba(126, 13, 51, 0) 100%);
+}
+
+.vec-staff-role-divider-dot-sm {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: #830c35;
+}
+
+.vec-staff-role-divider-dot-lg {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #830c35;
+}
+
+.vec-staff-role-buttons {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.vec-staff-role-btn {
+  width: 100%;
+  padding: 8px 16px 8px 10px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7e0d33 0%, #8a0e39 55%, #730a2d 100%);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 5px 14px rgba(126, 13, 51, 0.24);
+  transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.vec-staff-role-btn:hover {
+  background: linear-gradient(90deg, #690929 0%, #770b30 55%, #5e0724 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(126, 13, 51, 0.32);
+}
+
+.vec-staff-role-btn:active {
+  transform: translateY(0);
+}
+
+.vec-staff-role-icon-box {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-white);
+}
+
+.vec-staff-role-icon-box svg {
+  width: 20px;
+  height: 20px;
+}
+
+.vec-staff-role-label {
+  flex: 1;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.vec-staff-role-chevron {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.92;
+  transition: transform 0.18s ease;
+}
+
+.vec-staff-role-btn:hover .vec-staff-role-chevron {
+  transform: translateX(3px);
+}
+
+.vec-staff-login-card {
+  padding: 28px 24px 24px;
+}
+
+.vec-staff-title {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 20px;
+  font-family: var(--font-tagline);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.08;
+  color: #1a1a1a;
+}
+
+.vec-staff-form {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.vec-staff-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.vec-staff-field > input,
+.vec-staff-password input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  color: #111827;
+  background: #edf2fb;
+  padding: 12px 14px;
+  border: 1.5px solid #e1e7f2;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.vec-staff-field > input:focus,
+.vec-staff-password input:focus {
+  border-color: #7e0d33;
+  box-shadow: 0 0 0 2px rgba(126, 13, 51, 0.1);
+}
+
+.vec-staff-password {
+  position: relative;
+  display: block;
+}
+
+.vec-staff-password input {
+  padding-right: 46px;
+}
+
+.vec-staff-eye {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  border: none;
+  background: transparent;
+  padding: 6px;
+  color: #6b7280;
+}
+
+.vec-staff-eye:hover {
+  color: #374151;
+}
+
+.vec-staff-eye svg {
+  width: 22px;
+  height: 22px;
+}
+
+.vec-staff-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.vec-staff-success {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.vec-staff-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+  border: none;
+  border-radius: 10px;
+  background: #7e0d33;
+  color: var(--color-white);
+  padding: 14px 16px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.vec-staff-submit:hover {
+  background: #630826;
+}
+
+.vec-staff-submit svg {
+  width: 20px;
+  height: 20px;
+}
+
+.vec-staff-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
+}
+
+.vec-staff-forgot-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  color: #7e0d33;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.vec-staff-forgot-btn:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .vec-staff-card {
+    border-radius: 22px;
+  }
+
+  .vec-staff-role-card {
+    padding: 24px 18px 28px;
+  }
+
+  .vec-staff-role-btn {
+    padding: 9px 16px 9px 12px;
+    gap: 12px;
+  }
+
+  .vec-staff-role-icon-box {
+    width: 38px;
+    height: 38px;
+  }
+
+  .vec-staff-role-label {
+    font-size: 15px;
+  }
+
+  .vec-staff-login-card {
+    padding: 24px 18px 20px;
+  }
+
+  .vec-staff-role-title,
+  .vec-staff-title {
+    font-size: 32px;
+  }
+}

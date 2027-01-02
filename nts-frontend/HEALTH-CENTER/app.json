@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Domain Head Health Centre",
+    "slug": "domain-head-health-centre",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "scheme": "dh-health-center",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Domain Head — College Health Centre Operations",
+      "shortName": "Health Centre",
+      "themeColor": "#6B0A28",
+      "backgroundColor": "#FAF9FA"
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}

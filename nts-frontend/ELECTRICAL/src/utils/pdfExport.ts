@@ -1,0 +1,175 @@
+import { Platform, Share } from 'react-native';
+import type { AppState, UserProfile } from '../types';
+import { formatDDMMYYYY } from './dateUtils';
+
+function escapeHtml(text: string): string {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildElectricalReportHTML(state: AppState, profile: UserProfile): string {
+  const completedTasks = state.tasks.filter((t) => t.completion === 'Completed').length;
+  const verifiedTasks = state.tasks.filter((t) => t.completion === 'Completed' && t.verified).length;
+  const activeStaff = state.staff.filter((s) => !s.removed);
+  const presentStaff = activeStaff.filter((s) => s.attendance === 'Present').length;
+  const openFaults = state.faultTickets.filter((f) => !f.verified).length;
+
+  const staffRows = activeStaff
+    .map(
+      (s) => `
+      <tr>
+        <td>${escapeHtml(s.id)}</td>
+        <td><strong>${escapeHtml(s.name)}</strong></td>
+        <td>${escapeHtml(s.designation)}</td>
+        <td>Shift ${escapeHtml(s.shiftCode)} (${escapeHtml(s.shiftTiming)})</td>
+        <td>${escapeHtml(s.area)}</td>
+        <td><span class="pill ${s.attendance === 'Present' ? 'ok' : 'warn'}">${escapeHtml(s.attendance)}</span></td>
+      </tr>`
+    )
+    .join('');
+
+  const taskRows = state.tasks
+    .map((t) => {
+      const person = state.staff.find((s) => s.id === t.staffId);
+      return `
+      <tr>
+        <td><strong>${escapeHtml(t.taskCode)}</strong></td>
+        <td>${escapeHtml(t.title)}</td>
+        <td>Shift ${escapeHtml(t.shiftCode)} · ${escapeHtml(t.area)}</td>
+        <td>${escapeHtml(person ? person.name : 'Unassigned')}</td>
+        <td>${escapeHtml(t.readingOrOutcome || '-')}</td>
+        <td><span class="pill ${t.verified ? 'ok' : t.completion === 'Completed' ? 'warn' : 'pend'}">${
+        t.verified ? 'Verified' : escapeHtml(t.completion)
+      }</span></td>
+      </tr>`;
+    })
+    .join('');
+
+  const faultRows = state.faultTickets
+    .map(
+      (f) => `
+      <tr>
+        <td><strong>${escapeHtml(f.jobRef)}</strong> (${escapeHtml(f.taskCode)})</td>
+        <td>${escapeHtml(f.direction === 'incoming' ? `From ${f.sourceDepartment || 'Dept'}` : f.direction === 'outgoing' ? `To ${f.targetDepartment || 'Dept'}` : 'Internal')}</td>
+        <td>${escapeHtml(f.block)}</td>
+        <td>${escapeHtml(f.jobType)}</td>
+        <td>${escapeHtml(f.assignedPersonName)}</td>
+        <td>${escapeHtml(f.direction === 'outgoing' ? f.outgoingStatus || f.stage : f.stage)}</td>
+      </tr>`
+    )
+    .join('');
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Electrical &amp; HVAC Report — ${escapeHtml(formatDDMMYYYY(state.date))}</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'DM Sans', 'Segoe UI', Arial, sans-serif; color: #18181B; margin: 0; font-size: 11px; line-height: 1.45; }
+    .header { background: #7b0323; color: #FFFFFF; padding: 16px 20px; border-radius: 10px; margin-bottom: 14px; }
+    .header h1 { margin: 4px 0; font-size: 18px; }
+    .header p { margin: 2px 0; font-size: 11px; opacity: 0.9; }
+    .kpis { display: flex; gap: 10px; margin-bottom: 14px; }
+    .kpi { flex: 1; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; background: #f6f7fa; }
+    .kpi .lbl { font-size: 10px; color: #64748B; text-transform: uppercase; font-weight: 700; }
+    .kpi .val { font-size: 16px; font-weight: 800; color: #7b0323; margin-top: 2px; }
+    h2 { font-size: 13px; color: #7b0323; margin: 14px 0 6px; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+    th, td { border: 1px solid #E2E8F0; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #fdf0f2; color: #7b0323; font-weight: 700; font-size: 10px; text-transform: uppercase; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; }
+    .pill.ok { background: #ECFDF5; color: #065F46; }
+    .pill.warn { background: #FFFBEB; color: #92400E; }
+    .pill.pend { background: #FFF1F2; color: #BE123C; }
+    .foot { margin-top: 12px; font-size: 10px; color: #64748B; border-top: 1px solid #EFE7EA; padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <p>VELAMMAL ENGINEERING COLLEGE, CHENNAI · NTS DIGITAL MONITORING</p>
+    <h1>Electrical &amp; HVAC — Operations Report</h1>
+    <p>Date: ${escapeHtml(formatDDMMYYYY(state.date))} · Domain Head: ${escapeHtml(profile.name)} (${escapeHtml(profile.phone)})</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Tasks Done / Verified</div><div class="val">${completedTasks}/${state.tasks.length} (${verifiedTasks} Verified)</div></div>
+    <div class="kpi"><div class="lbl">Staff Attendance</div><div class="val">${presentStaff} / ${activeStaff.length} Present</div></div>
+    <div class="kpi"><div class="lbl">Open Faults &amp; Depts</div><div class="val">${openFaults}</div></div>
+    <div class="kpi"><div class="lbl">Rotation Order</div><div class="val">C → B → A → G</div></div>
+  </div>
+
+  <h2>1. Staff Roster &amp; Shift Allocation</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Designation</th><th>Shift</th><th>Assigned System Area</th><th>Attendance</th></tr></thead>
+    <tbody>${staffRows}</tbody>
+  </table>
+
+  <h2>2. Daily Shift Checks &amp; Tasks Queue (EH-01 – EH-26)</h2>
+  <table>
+    <thead><tr><th>Code</th><th>Task Title</th><th>Shift &amp; System Area</th><th>Assigned To</th><th>Reading / Outcome</th><th>Status</th></tr></thead>
+    <tbody>${taskRows}</tbody>
+  </table>
+
+  <h2>3. Faults &amp; Inter-Department Escalations</h2>
+  <table>
+    <thead><tr><th>Ref</th><th>Direction</th><th>Block / Location</th><th>Fault / Job Type</th><th>Assigned To</th><th>Stage</th></tr></thead>
+    <tbody>${faultRows}</tbody>
+  </table>
+
+  <div class="foot">Generated from Electrical &amp; HVAC Domain Head Portal · ${escapeHtml(formatDDMMYYYY(state.date))}</div>
+</body>
+</html>`;
+}
+
+export async function exportReportAsPDF(state: AppState, profile: UserProfile): Promise<boolean> {
+  const html = buildElectricalReportHTML(state, profile);
+
+  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    try {
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+
+      const doc = iframe.contentWindow?.document;
+      if (doc && iframe.contentWindow) {
+        doc.open();
+        doc.write(html);
+        doc.close();
+        setTimeout(() => {
+          iframe.contentWindow?.focus();
+          iframe.contentWindow?.print();
+          setTimeout(() => {
+            if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+          }, 1500);
+        }, 250);
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  try {
+    await Share.share({
+      message: `Electrical & HVAC Report (${formatDDMMYYYY(state.date)}): ${state.tasks.length} tasks, ${openFaultsCount(state)} open faults.`,
+      title: `electrical_hvac_report_${state.date}.pdf`,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function openFaultsCount(state: AppState): number {
+  return state.faultTickets.filter((f) => !f.verified).length;
+}

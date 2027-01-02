@@ -1,0 +1,65 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    './App.{js,jsx,ts,tsx}',
+    './index.{js,jsx,ts,tsx}',
+    './src/**/*.{js,jsx,ts,tsx}',
+  ],
+  presets: [require('nativewind/preset')],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['DMSans_400Regular', 'system-ui'],
+        medium: ['DMSans_500Medium', 'DMSans_400Regular', 'system-ui'],
+        semibold: ['DMSans_600SemiBold', 'DMSans_400Regular', 'system-ui'],
+        bold: ['DMSans_700Bold', 'DMSans_400Regular', 'system-ui'],
+        extrabold: ['DMSans_800ExtraBold', 'DMSans_700Bold', 'system-ui'],
+      },
+      colors: {
+        brand: {
+          DEFAULT: '#7b0323',
+          mid: '#5e021a',
+          deep: '#4a0214',
+          hover: '#5e021a',
+          soft: '#fdf0f2',
+          tint: '#fbe4e8',
+          border: '#e2e8f0',
+          roseborder: '#f3cdd4',
+        },
+        verified: {
+          DEFAULT: '#0a8754',
+          hover: '#086f45',
+          soft: '#e8f8f0',
+          border: '#a7e3c6',
+        },
+        brandAmber: {
+          DEFAULT: '#c26a0a',
+          soft: '#fff5e6',
+          border: '#f7d9a8',
+        },
+        maroon: {
+          DEFAULT: '#7b0323',
+          hover: '#5e021a',
+          soft: '#fdf0f2',
+          border: '#f3cdd4',
+          950: '#350313',
+          900: '#4a0214',
+          850: '#5e021a',
+          800: '#7b0323',
+          750: '#8f0a2e',
+          700: '#9e1036',
+          100: '#fbe4e8',
+          50: '#fdf0f2',
+        },
+        canvas: '#f6f7fa',
+        'canvas-weekly': '#f4f7fb',
+        ink: '#0f172a',
+        'ink-warm': '#0f172a',
+        muted: '#64748b',
+        'muted-warm': '#64748b',
+        line: '#e2e8f0',
+      },
+    },
+  },
+  plugins: [],
+};

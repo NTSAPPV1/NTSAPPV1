@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Domain Head Housekeeping",
+    "slug": "domain-head-housekeeping",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "scheme": "dh-housekeeping",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Domain Head — Housekeeping Operations",
+      "shortName": "Housekeeping",
+      "themeColor": "#6B0A28",
+      "backgroundColor": "#FAF9FA"
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}

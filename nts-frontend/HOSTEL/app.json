@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Domain Head VEC Hostel Wardens",
+    "slug": "domain-head-vec-hostel",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "scheme": "dh-hostel",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Domain Head — VEC Hostel Wardens Operations",
+      "shortName": "Hostel Wardens",
+      "themeColor": "#7b0323",
+      "backgroundColor": "#f6f7fa"
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}
